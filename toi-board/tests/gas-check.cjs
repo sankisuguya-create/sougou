@@ -462,6 +462,19 @@ function makeGas() {
   O.ctx.clearWhoCache();
   O.as('p1' + D, 'apply', [{ up: [{ id: 's1', kind: 'note', team: 'A-1', face: 'front', x: 9, y: 9, text: '1はんの 問い', showcase: 1 }], del: [], star: [] }]);
   O.as('p3' + D, 'apply', [{ up: [{ id: 's2', kind: 'note', team: 'A-2', face: 'front', x: 1, y: 1, text: '2はんの 問い', showcase: 1 }], del: [], star: [] }]);
+  // 本命（サーバー）：自分の班の 付箋だけ、1人 1まい
+  { O.as('p1' + D, 'apply', [{ up: [{ id: 'h2', kind: 'note', team: 'A-1', face: 'front', x: 1, y: 5, text: '1はんの 2つめ' }], del: [], star: [] }]); const hA = 's1', hB = 'h2';
+    let rh = O.as('p1' + D, 'apply', [{ up: [], del: [], star: [{ noteId: hA, k: 'hm', on: true }] }]);
+    ok(rh.rejected.length === 0, '自分の班の 付箋を 本命に できる');
+    rh = O.as('p1' + D, 'apply', [{ up: [], del: [], star: [{ noteId: hB, k: 'hm', on: true }] }]);
+    const onRows = O.sheets.stars.data.filter(r => r[3] === 'p1' + D && r[6] === 'hm' && r[4]);
+    ok(rh.rejected.length === 0 && onRows.length === 1 && onRows[0][1] === hB, '別の 付箋を 本命に すると 前の 本命は 外れる（サーバーでも 1人 1まい）');
+    rh = O.as('p2' + D, 'apply', [{ up: [], del: [], star: [{ noteId: hB, k: 'hm', on: true }] }]);
+    ok(rh.rejected.length === 1 && O.sheets.stars.data.filter(r => r[1] === hB && r[6] === 'hm' && r[4]).length === 1, '1まいの 付箋は 1人しか 本命に できない（先に えらんだ 人が 優先）');
+    rh = O.as('p3' + D, 'apply', [{ up: [], del: [], star: [{ noteId: hA, k: 'hm', on: true }] }]);
+    ok(rh.rejected.length === 1, 'ほかの班の 付箋は 本命に できない');
+    O.as('p1' + D, 'apply', [{ up: [], del: [], star: [{ noteId: hB, k: 'hm', on: false }] }]);
+    for (const [n, f] of [['stars', r => r[6] === 'hm'], ['items', r => r[0] === 'h2']]) { const d = O.sheets[n].data; for (let i = d.length - 1; i >= 0; i--) if (f(d[i])) d.splice(i, 1); } }
   O.as('p4' + D, 'apply', [{ up: [{ id: 's3', kind: 'note', team: 'A-3', face: 'front', x: 1, y: 1, text: '3はんの 問い', showcase: 1 }], del: [], star: [] }]);
   const T = 'tt@edu.nishi.or.jp', M0 = { view: 'off', propose: 'off', starIn: false, starOut: 'class', round: 1, orgMin: 5, rotMin: 2 };
   const setMode = m => O.as(T, 'apply', [{ up: [], del: [], star: [], modes: { cls: 'A', m: Object.assign({}, M0, m) } }]);

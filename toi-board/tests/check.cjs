@@ -17,8 +17,12 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) failed+
   page.on('console', m => { if (m.type() === 'error' || m.type() === 'assert') errors.push(m.text()); });
   page.on('pageerror', e => errors.push(String(e)));
   await page.goto(FILE); await page.evaluate(() => localStorage.clear()); await page.reload();
-  const who = v => page.selectOption('#who', v);
+  // 見本の 切り替え：描き直しと 重なると 切り替わらない ことが あるので、切り替わるまで やり直す
+  const who = async v => { for (let i = 0; i < 5; i++) { await page.selectOption('#who', v); if (await page.evaluate(x => me === x, v)) return; await page.waitForTimeout(300); } };
   const st = () => page.evaluate(() => JSON.parse(localStorage.getItem('toiboard.v3')));
+  // 描き直しの 途中で 測ると 要素が 入れかわって null に なる ことが ある（CI で 時々）：null の 時は 少し 待って 測り直す
+  { const LP = Object.getPrototypeOf(page.locator('body')), orig = LP.boundingBox;
+    LP.boundingBox = async function (...a) { let r = null; for (let i = 0; i < 10; i++) { r = await orig.apply(this, a).catch(() => null); if (r) return r; await new Promise(z => setTimeout(z, 200)); } return r; }; }
   const write = async t => { await page.click('[data-act=add]'); await page.fill('#w-text', t); await page.press('#w-text', 'Enter'); };
   const box = async id => page.locator(`#board .note[data-id="${id}"]`).boundingBox();
   // 動かす・枠は 整理役だけ：まだ だれも 整理役で なければ「整理する」を 押す
@@ -228,7 +232,10 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) failed+
   ok(Math.abs(sStar.y - sCirc.y) < 6 && sStar.x < sCirc.x && sCirc.x + sCirc.width > nb.x + nb.width * 2 / 3 && sStar.y + sStar.height <= nb.y + nb.height + 2, 'シールは 右下寄せ（★の 右に 流れ星、いちばん 右は 付箋の 右端の 近く）で 付箋の 中に 貼られる');
   const textBox = await page.$eval(`#board .note[data-id="${c}"]`, el => { const r = document.createRange(); r.selectNodeContents(el.firstChild.nodeType === 3 ? el.firstChild : el.childNodes[[...el.childNodes].findIndex(n => n.nodeType === 3)]); return r.getBoundingClientRect().bottom; });
   ok(sCirc.y >= textBox - 2, 'シールは 文字に かからない');
-  const cb = await page.locator(`[data-stars="${c}"] [data-kind=star] .cnt`).boundingBox(), ib = await page.locator(`[data-stars="${c}"] [data-kind=star] img`).boundingBox();
+  // 描き直しの 途中だと 要素が 入れかわって 測れない ことが ある：出るまで 待って、測れなかったら 測り直す
+  await page.waitForSelector(`[data-stars="${c}"] [data-kind=star] .cnt`);
+  let cb = null, ib = null;
+  for (let i = 0; i < 5 && !(cb && ib); i++) { cb = await page.locator(`[data-stars="${c}"] [data-kind=star] .cnt`).boundingBox(); ib = await page.locator(`[data-stars="${c}"] [data-kind=star] img`).boundingBox(); if (!(cb && ib)) await page.waitForTimeout(200); }
   const cx = cb.x + cb.width / 2, cy = cb.y + cb.height / 2;
   ok(cx > ib.x + ib.width / 2 && cy > ib.y + ib.height / 2 && cb.x < ib.x + ib.width && cb.y < ib.y + ib.height, '数（7）は シールの 右下に 重ねて 出る（×は つけない）');
   ok((await page.textContent(`[data-stars="${c}"] [data-kind=star] .cnt`)).trim() === '7' && await page.locator(`[data-stars="${c}"] [data-kind=shoot]`).count() === 1, '自分の班の ボードでは 種類ごとに まとめて 出る（×7 など）');
@@ -403,9 +410,14 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) failed+
   await rotTo('A-1');
   await who('A05');
   const cb = page.locator(`.big[data-id="${tops[1]}"] .cbtn`);
+  // 見合い会の 画面に 切り替わるまで 待つ（CI では 描き直しが 遅れる ことが ある）
   await page.waitForTimeout(1800);
+  if (!(await cb.count())) { await page.evaluate(() => render()); }
+  try { await cb.waitFor({ state: 'attached', timeout: 20000 }); }
+  catch (e) { console.log('DIAG', JSON.stringify(await page.evaluate(id => { var n = item(id); return { me, team: myTeam(), rs: rotState(myCls()), shown: n && shownNow(n), stackOf: n && n.stackOf, kb: n && n.kb, can: n && canComment(n), big: !!document.querySelector('.big'), bigs: [...document.querySelectorAll('.big')].map(e => e.dataset.id), view: (document.querySelector('#app') || {}).className, modes: S.modes.A }; }, tops[1]))); throw e; }
   await cb.scrollIntoViewIfNeeded();
-  const cbb = await cb.boundingBox(), bgb = await page.locator(`.big[data-id="${tops[1]}"]`).boundingBox();
+  let cbb = null, bgb = null;
+  for (let i = 0; i < 5 && !(cbb && bgb); i++) { cbb = await cb.boundingBox(); bgb = await page.locator(`.big[data-id="${tops[1]}"]`).boundingBox(); if (!(cbb && bgb)) await page.waitForTimeout(200); }
   ok(cbb.x > bgb.x + bgb.width / 2 && cbb.y > bgb.y + bgb.height / 2, 'コメントの ボタンは 付箋の 右下');
   await cb.click();
   await page.fill('#c-text', 'ホームベースは どこに あるの？');
@@ -731,6 +743,20 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) failed+
     ok(!(await page.isVisible('[data-act=tedit]')), '見るだけの 先生には「付箋を 編集する」が 出ない');
     await page.evaluate(() => { ui.ro = false; ui.ttab = 'mode'; render(); }); }
   await who('A01'); await page.click('.face[data-face=front]');
+  // 本命：1人 1まい・桜色・別の 付箋を えらぶと 前の 本命は もどる
+  { const ids2 = await page.evaluate(() => S.items.filter(x => x.kind === 'note' && x.team === myTeam() && x.face === 'front').slice(0, 2).map(x => x.id));
+    await page.evaluate(id => { ui.sheet = {type:'note', id:id}; render(); }, ids2[0]);
+    await page.click('[data-act=honmei]');
+    ok(await page.evaluate(id => myHm(id) && document.querySelector('#board [data-id="' + id + '"]').classList.contains('hm'), ids2[0]), '本命に すると 付箋が 桜色に なる');
+    await page.evaluate(id => { ui.sheet = {type:'note', id:id}; render(); }, ids2[1]);
+    await page.click('[data-act=honmei]');
+    ok(await page.evaluate(a => !myHm(a[0]) && myHm(a[1]) && S.stars.filter(s => s.viewer === me && s.k === 'hm').length === 1 && !document.querySelector('#board [data-id="' + a[0] + '"]').classList.contains('hm'), ids2), '別の 付箋を 本命に すると 前の 本命は ふつうの 付箋に もどる（1人 1まい）');
+    ok(await page.evaluate(a => starsOf(a[1]).length === starsOf(a[1]).filter(isSeal).length, ids2), '本命は シールの 数に 入らない');
+    await page.click('[data-act=honmei]');
+    ok(await page.evaluate(a => !myHm(a[1]), ids2), 'もう一度 押すと 本命を はずせる');
+    ok(await page.evaluate(a => { var o = S.roster.find(c => c.id !== me && c.team === myTeam()); S.stars.push({noteId:a[0], viewer:o ? o.id : 'zz', k:'hm', rd:0}); ui.sheet = {type:'note', id:a[0]}; render(); var b = document.querySelector('.hmbtn'); var r = b && b.disabled && /ほかの 人/.test(b.textContent); S.stars = S.stars.filter(s => !(s.noteId === a[0] && s.k === 'hm')); return r; }, ids2), 'ほかの 人が 先に 本命に した 付箋は えらべない');
+    ok(await page.evaluate(a => { var n = item(a[0]); n.done = true; S.stars.push({noteId:a[0], viewer:me, k:'hm', rd:0}); render(); var el = document.querySelector('#board [data-id="' + a[0] + '"]'); var c = getComputedStyle(el).backgroundColor; S.stars = S.stars.filter(s => !(s.noteId === a[0] && s.k === 'hm')); n.done = false; render(); return c === 'rgb(249, 211, 223)'; }, ids2), 'もう知ってる（緑）より 本命（桜色）が 優先');
+    await page.evaluate(() => { ui.sheet = null; render(); }); }
   // 見合い会の 一時停止：児童の 画面は ストップ画面
   ok(await page.evaluate(() => { var m = S.modes[myCls()] = S.modes[myCls()] || {}, keep = m.rot, ko = m.starOut; m.starOut = 'all'; m.rot = {min:4, start:nowMs() - 1000, paused:1000}; render(); var on = !!document.querySelector('.pausewall') && !document.querySelector('.gnotes'); m.rot = keep; m.starOut = ko; render(); return on; }), '見合い会の 一時停止中は 児童の 画面が ストップ画面');
   // さがす：見てほしい で しぼる

@@ -3,7 +3,7 @@
    学年で 1つの スプレッドシートに 紐づけて 使う（拡張機能 → Apps Script）。
    画面は dist/Index.html（tools/build.cjs で src/index.html から 作る）。直すのは src/Code.gs。 */
 
-var API_VER = 18;
+var API_VER = 19;
 var SH = {roster:'名簿', teachers:'先生', spots:'スポット', items:'items', stars:'stars', comments:'comments', modes:'modes', kigou:'記号'};
 var HEAD = {
   '名簿':['メール', '組', '班', '番号', '名前（姓 名・なくてもよい）', 'よみ（せい めい・なくてもよい）'],
@@ -19,7 +19,7 @@ var TEACHER_DOMAIN = '@edu.nishi.or.jp';
 var FACE_KEYS = ['front', 'back', 'gift', 'trash'];
 var KINDS = ['note', 'arrow', 'frame'];
 var SCOPE_KEYS = ['off', 'class', 'grade'];
-var STAR_KINDS = ['star', 'shoot', 'pick', 'wow', 'bulb', 'circle', 'bolt', 'thumb'];
+var STAR_KINDS = ['star', 'shoot', 'pick', 'wow', 'bulb', 'circle', 'bolt', 'thumb', 'hm'];  // hm＝本命（1人1まい・自分の班の 付箋）
 var STAR_PER_TEAM = 2;
 var STAR_QUOTA = {shoot:1};  // 流れ星は 1つの 班に 1まい（星は 2まい）
 function quota_(k){ return STAR_QUOTA[k] || STAR_PER_TEAM; }
@@ -521,7 +521,7 @@ function apply(ops){
       var teamOf = itemTeams_(ops.star.map(function(s){ return String(s.noteId); }));
       ops.star.forEach(guard_(rejected, function(x){ return '*' + String(x && x.noteId); }, function(s){
         var nId = String(s.noteId), t = teamOf[nId];
-        var like = s.k === 'thumb';  // 班の中の いいね：自分の班の 付箋だけ、モード・回・持ち分は 関係ない
+        var like = s.k === 'thumb' || s.k === 'hm';  // 班の中の いいね・本命：自分の班の 付箋だけ、モード・回・持ち分は 関係ない
         var ok = u.role === 'child' && t && t.face !== 'trash' && (like ? t.team === u.team : (t.team === u.team ? !!(modes[u.cls] || {}).starIn : reach_(u, modes, 'starOut', t.team)));
         var k = STAR_KINDS.indexOf(s.k) >= 0 ? s.k : 'star';
         // 回は サーバーが 決める（その 付箋の 組の 今の 回）
@@ -529,6 +529,10 @@ function apply(ops){
         var key0 = nId + '|' + k + '|' + rd + '|' + u.id, was = sidx[key0] !== undefined && sidx[key0] >= 0 && !!srows[sidx[key0]][4], hk = t && (t.team + '|' + k + '|' + rd);
         if(ok && !like && s.on && !was && (have[hk] || 0) >= quota_(k)) ok = false;
         if(!ok){ rejected.push('*' + nId + '|' + k); return; }
+        // 本命は 1まいの 付箋に 1人だけ（先に えらんだ 人が 優先）
+        if(k === 'hm' && s.on && srows.some(function(r){ return String(r[1]) === nId && String(r[6]) === 'hm' && r[4] && low_(r[3]) !== u.id; })){ rejected.push('*' + nId + '|hm'); return; }
+        // 本命は 1人 1まい：ほかの 付箋の 自分の 本命は 外す
+        if(k === 'hm' && s.on) srows.forEach(function(r, i){ if(low_(r[3]) === u.id && String(r[6]) === 'hm' && r[4] && String(r[1]) !== nId){ var off = r.slice(); off[4] = false; off[5] = v; ssh.getRange(i + 2, 1, 1, off.length).setValues([off]); srows[i] = off; teams[String(r[2])] = 1; } });
         if(s.on && !was) have[hk] = (have[hk] || 0) + 1;
         if(!s.on && was) have[hk] = (have[hk] || 1) - 1;
         // 貼った 場所（シール貼り画面）：% と 傾き
