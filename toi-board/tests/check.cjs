@@ -411,7 +411,8 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) failed+
   if (!(await cb.count())) { await page.evaluate(() => render()); }
   await cb.waitFor({ state: 'attached', timeout: 20000 });
   await cb.scrollIntoViewIfNeeded();
-  const cbb = await cb.boundingBox(), bgb = await page.locator(`.big[data-id="${tops[1]}"]`).boundingBox();
+  let cbb = null, bgb = null;
+  for (let i = 0; i < 5 && !(cbb && bgb); i++) { cbb = await cb.boundingBox(); bgb = await page.locator(`.big[data-id="${tops[1]}"]`).boundingBox(); if (!(cbb && bgb)) await page.waitForTimeout(200); }
   ok(cbb.x > bgb.x + bgb.width / 2 && cbb.y > bgb.y + bgb.height / 2, 'コメントの ボタンは 付箋の 右下');
   await cb.click();
   await page.fill('#c-text', 'ホームベースは どこに あるの？');
