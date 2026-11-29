@@ -228,7 +228,10 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) failed+
   ok(Math.abs(sStar.y - sCirc.y) < 6 && sStar.x < sCirc.x && sCirc.x + sCirc.width > nb.x + nb.width * 2 / 3 && sStar.y + sStar.height <= nb.y + nb.height + 2, 'シールは 右下寄せ（★の 右に 流れ星、いちばん 右は 付箋の 右端の 近く）で 付箋の 中に 貼られる');
   const textBox = await page.$eval(`#board .note[data-id="${c}"]`, el => { const r = document.createRange(); r.selectNodeContents(el.firstChild.nodeType === 3 ? el.firstChild : el.childNodes[[...el.childNodes].findIndex(n => n.nodeType === 3)]); return r.getBoundingClientRect().bottom; });
   ok(sCirc.y >= textBox - 2, 'シールは 文字に かからない');
-  const cb = await page.locator(`[data-stars="${c}"] [data-kind=star] .cnt`).boundingBox(), ib = await page.locator(`[data-stars="${c}"] [data-kind=star] img`).boundingBox();
+  // 描き直しの 途中だと 要素が 入れかわって 測れない ことが ある：出るまで 待って、測れなかったら 測り直す
+  await page.waitForSelector(`[data-stars="${c}"] [data-kind=star] .cnt`);
+  let cb = null, ib = null;
+  for (let i = 0; i < 5 && !(cb && ib); i++) { cb = await page.locator(`[data-stars="${c}"] [data-kind=star] .cnt`).boundingBox(); ib = await page.locator(`[data-stars="${c}"] [data-kind=star] img`).boundingBox(); if (!(cb && ib)) await page.waitForTimeout(200); }
   const cx = cb.x + cb.width / 2, cy = cb.y + cb.height / 2;
   ok(cx > ib.x + ib.width / 2 && cy > ib.y + ib.height / 2 && cb.x < ib.x + ib.width && cb.y < ib.y + ib.height, '数（7）は シールの 右下に 重ねて 出る（×は つけない）');
   ok((await page.textContent(`[data-stars="${c}"] [data-kind=star] .cnt`)).trim() === '7' && await page.locator(`[data-stars="${c}"] [data-kind=shoot]`).count() === 1, '自分の班の ボードでは 種類ごとに まとめて 出る（×7 など）');
