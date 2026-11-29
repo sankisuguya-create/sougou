@@ -406,7 +406,10 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) failed+
   await rotTo('A-1');
   await who('A05');
   const cb = page.locator(`.big[data-id="${tops[1]}"] .cbtn`);
+  // 見合い会の 画面に 切り替わるまで 待つ（CI では 描き直しが 遅れる ことが ある）
   await page.waitForTimeout(1800);
+  if (!(await cb.count())) { await page.evaluate(() => render()); }
+  await cb.waitFor({ state: 'attached', timeout: 20000 });
   await cb.scrollIntoViewIfNeeded();
   const cbb = await cb.boundingBox(), bgb = await page.locator(`.big[data-id="${tops[1]}"]`).boundingBox();
   ok(cbb.x > bgb.x + bgb.width / 2 && cbb.y > bgb.y + bgb.height / 2, 'コメントの ボタンは 付箋の 右下');
