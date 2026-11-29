@@ -20,6 +20,9 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) failed+
   // 見本の 切り替え：描き直しと 重なると 切り替わらない ことが あるので、切り替わるまで やり直す
   const who = async v => { for (let i = 0; i < 5; i++) { await page.selectOption('#who', v); if (await page.evaluate(x => me === x, v)) return; await page.waitForTimeout(300); } };
   const st = () => page.evaluate(() => JSON.parse(localStorage.getItem('toiboard.v3')));
+  // 描き直しの 途中で 測ると 要素が 入れかわって null に なる ことが ある（CI で 時々）：null の 時は 少し 待って 測り直す
+  { const LP = Object.getPrototypeOf(page.locator('body')), orig = LP.boundingBox;
+    LP.boundingBox = async function (...a) { let r = null; for (let i = 0; i < 10; i++) { r = await orig.apply(this, a).catch(() => null); if (r) return r; await new Promise(z => setTimeout(z, 200)); } return r; }; }
   const write = async t => { await page.click('[data-act=add]'); await page.fill('#w-text', t); await page.press('#w-text', 'Enter'); };
   const box = async id => page.locator(`#board .note[data-id="${id}"]`).boundingBox();
   // 動かす・枠は 整理役だけ：まだ だれも 整理役で なければ「整理する」を 押す
