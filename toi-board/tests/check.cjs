@@ -731,6 +731,18 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) failed+
     ok(!(await page.isVisible('[data-act=tedit]')), '見るだけの 先生には「付箋を 編集する」が 出ない');
     await page.evaluate(() => { ui.ro = false; ui.ttab = 'mode'; render(); }); }
   await who('A01'); await page.click('.face[data-face=front]');
+  // 本命：1人 1まい・桜色・別の 付箋を えらぶと 前の 本命は もどる
+  { const ids2 = await page.evaluate(() => S.items.filter(x => x.kind === 'note' && x.team === myTeam() && x.face === 'front').slice(0, 2).map(x => x.id));
+    await page.evaluate(id => { ui.sheet = {type:'note', id:id}; render(); }, ids2[0]);
+    await page.click('[data-act=honmei]');
+    ok(await page.evaluate(id => myHm(id) && document.querySelector('#board [data-id="' + id + '"]').classList.contains('hm'), ids2[0]), '本命に すると 付箋が 桜色に なる');
+    await page.evaluate(id => { ui.sheet = {type:'note', id:id}; render(); }, ids2[1]);
+    await page.click('[data-act=honmei]');
+    ok(await page.evaluate(a => !myHm(a[0]) && myHm(a[1]) && S.stars.filter(s => s.viewer === me && s.k === 'hm').length === 1 && !document.querySelector('#board [data-id="' + a[0] + '"]').classList.contains('hm'), ids2), '別の 付箋を 本命に すると 前の 本命は ふつうの 付箋に もどる（1人 1まい）');
+    ok(await page.evaluate(a => starsOf(a[1]).length === starsOf(a[1]).filter(isSeal).length, ids2), '本命は シールの 数に 入らない');
+    await page.click('[data-act=honmei]');
+    ok(await page.evaluate(a => !myHm(a[1]), ids2), 'もう一度 押すと 本命を はずせる');
+    await page.evaluate(() => { ui.sheet = null; render(); }); }
   // 見合い会の 一時停止：児童の 画面は ストップ画面
   ok(await page.evaluate(() => { var m = S.modes[myCls()] = S.modes[myCls()] || {}, keep = m.rot, ko = m.starOut; m.starOut = 'all'; m.rot = {min:4, start:nowMs() - 1000, paused:1000}; render(); var on = !!document.querySelector('.pausewall') && !document.querySelector('.gnotes'); m.rot = keep; m.starOut = ko; render(); return on; }), '見合い会の 一時停止中は 児童の 画面が ストップ画面');
   // さがす：見てほしい で しぼる

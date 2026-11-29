@@ -78,6 +78,10 @@ svg.arrows line.hit{stroke:transparent;stroke-width:28}
 .note::before{content:"";position:absolute;top:-8px;left:50%;width:70px;height:16px;margin-left:-35px;background:rgba(255,255,255,.65);box-shadow:0 0 1px rgba(0,0,0,.2)}
 .note.gift::before{content:"頂き物";background:#9C6B3C;color:#fff;font-size:11px;font-weight:700;line-height:16px;text-align:center;letter-spacing:.1em}
 .note.done{background:var(--done)}
+/* 本命（だれかが 本命に した 付箋）：桜色。もう知ってる・知っててほしい より 優先 */
+.note.hm,.note.hm.done,.note.hm.kb,.note.hm .layer{background:#F9D3DF}
+.note.hm::after{content:"本命";position:absolute;left:74px;top:-11px;z-index:3;background:#C2185B;color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px}
+.bignote.hm,.ngrid .bignote.hm,.bignote.hm textarea{background:#F9D3DF}.btn.hmbtn.on{background:#C2185B;border-color:#C2185B;color:#fff}
 .donemark{position:absolute;left:6px;bottom:4px;font-size:12px;font-weight:700;color:#2E5E1F;background:rgba(255,255,255,.7);border-radius:99px;padding:0 6px}
 .by{display:block;margin-top:4px;font-size:13px;color:#2E5E1F}
 .note.done .layer{background:var(--done)}
@@ -374,7 +378,7 @@ table.tally th{text-align:center;font-size:12px}
 <div id="net" class="net"></div>
 <script>
 /* ===== 語彙 ===== */
-var VER = 3, API_WANT = 18, GRID = 24, NOTE_W = 7, NOTE_H = 5;
+var VER = 3, API_WANT = 19, GRID = 24, NOTE_W = 7, NOTE_H = 5;
 var FACES = [
   {k:'front', label:'表がわ'},
   {k:'back',  label:'うらがわ'},
@@ -684,7 +688,11 @@ function item(id){ return S.items.filter(function(x){ return x.id === id; })[0];
 function stackOf(id){ return S.items.filter(function(x){ return x.stackOf === id; }); }
 function allStarsOf(id){ return S.stars.filter(function(s){ return s.noteId === id; }); }
 /* 今の 回の シールだけ */
-function starsOf(id){ var n = item(id), r = n ? curRound(n.team) : 1; return S.stars.filter(function(s){ return s.noteId === id && kindOf(s) !== 'thumb' && rdOf(s) === r; }); }
+function starsOf(id){ var n = item(id), r = n ? curRound(n.team) : 1; return S.stars.filter(function(s){ return s.noteId === id && isSeal(s) && rdOf(s) === r; }); }
+/* シール（星など）か。いいね・本命は シールに 数えない */
+function isSeal(s){ var k = kindOf(s); return k !== 'thumb' && k !== 'hm'; }
+function hmOf(id){ return S.stars.filter(function(s){ return s.noteId === id && kindOf(s) === 'hm'; }); }
+function myHm(id){ return hmOf(id).some(function(s){ return s.viewer === me; }); }
 /* 班の中の いいね：回に 関係なく 1人 1まいの 付箋に 1つ */
 function likesOf(id){ return S.stars.filter(function(s){ return s.noteId === id && kindOf(s) === 'thumb'; }); }
 function canLike(n){ return !isTeacher() && n && n.kind === 'note' && n.team === myTeam() && n.face !== 'trash'; }
@@ -1059,7 +1067,8 @@ function noteHTML(n, opt){
   var from = n.fromTeam ? '<div class="from">' + teamLabel(n.fromTeam) + 'から</div>' : '';
   var tip = n.done ? ' title="もう知ってる' + (n.doneBy ? '（しらべた人：' + esc(n.doneBy) + '）' : '') + '"' : '';
   var at = opt.pos || n, pos = opt.inline ? '' : 'left:' + (clampX(at.x)*GRID) + 'px;top:' + (at.y*GRID) + 'px;';
-  return '<div class="item note' + (n.kb ? ' kb' : '') + (curl ? ' rs' : '') + (n.done ? ' done' : '') + (stars ? ' has-seal' + (oneRow ? ' one' : '') : '') + (n.fromTeam ? ' gift' : '') + (ui.arrowFrom === n.id ? ' sel' : '') + (ui.flash === n.id && !opt.inline ? ' flash' : '') + '" data-id="' + n.id + '" data-kids="' + kids + '"' + tip + ' style="' + pos + '">'
+  var hmN = n.kind === 'note' && n.face !== 'trash' ? hmOf(n.id).length : 0;
+  return '<div class="item note' + (hmN ? ' hm' : '') + (n.kb ? ' kb' : '') + (curl ? ' rs' : '') + (n.done ? ' done' : '') + (stars ? ' has-seal' + (oneRow ? ' one' : '') : '') + (n.fromTeam ? ' gift' : '') + (ui.arrowFrom === n.id ? ' sel' : '') + (ui.flash === n.id && !opt.inline ? ' flash' : '') + '" data-id="' + n.id + '" data-kids="' + kids + '"' + tip + ' style="' + pos + '">'
     + layers + likes + esc(n.text) + from + (n.done ? '<span class="donemark">✓ もう知ってる</span>' : '') + cicon + show + stars + curl + '</div>';
 }
 /* 知っててほしいこと の 山（青）。タップで 一覧 */
@@ -1355,6 +1364,7 @@ function viewSheet(){
       L += '<button class="btn kbtag' + (n.kb ? ' on' : '') + '" data-act="kbtag" data-id="' + n.id + '" aria-pressed="' + !!n.kb + '">知っててほしい</button>';
       L += shownBefore(n) ? '<button class="btn" disabled title="前の 回で えらんだ 付箋は もう えらべません">第' + showRound(n) + '回で えらんだ</button>'
         : '<button class="btn' + (shownNow(n) ? ' on' : '') + '" data-act="showcase" data-id="' + n.id + '" aria-pressed="' + shownNow(n) + '">見てほしい</button>';
+      if(!isTeacher() && canLike(n)) L += '<button class="btn hmbtn' + (myHm(n.id) ? ' on' : '') + '" data-act="honmei" data-id="' + n.id + '" aria-pressed="' + myHm(n.id) + '">本命</button>';
     }
     if(canEdit()){
       var FL = {front:'→表へ', back:'→うらへ', trash:'→🗑️へ'};
@@ -1379,7 +1389,7 @@ function viewSheet(){
         + (txt ? '<textarea id="w-ans" maxlength="400" placeholder="しらべて わかった ことを 書こう（本・インターネット・聞いた こと など）">' + esc(s.ans) + '</textarea>' : '<div class="txt ans">' + (n.ans ? esc(n.ans) : '<span class="hint">まだ 書いて いません</span>') + '</div>')
         + '<span class="sidetag">うら</span></div><div class="ncol r">' + R + '</div></div>';
     } else
-    h += '<div class="ngrid"><div class="ncol">' + L + '</div><div class="bignote' + (n.done ? ' done' : '') + (n.fromTeam ? ' gift' : '') + '">'
+    h += '<div class="ngrid"><div class="ncol">' + L + '</div><div class="bignote' + (hmOf(n.id).length ? ' hm' : '') + (n.done ? ' done' : '') + (n.fromTeam ? ' gift' : '') + '">'
       + (txt ? '<textarea id="w-text" maxlength="200">' + esc(s.text) + '</textarea>' : '<div class="txt">' + esc(n.text) + '</div>')
       + (n.done ? '<span class="donemark">✓ もう知ってる' + (n.doneBy ? '（' + esc(n.doneBy) + '）' : '') + '</span>' : '') + bigSeals(n) + '</div><div class="ncol r">' + R + '</div></div>';
     if(isTeacher() && !teacherRO() && !back) h += '<div class="row" style="justify-content:center;margin-top:12px">' + confirmBtn('purge', 'purge', 'data-id="' + n.id + '"', 'この 付箋を 完全に 消す', 'もう一度 押すと 完全に 消えます（もどせません）', 'シール・コメントも 消えます。重なっていた 付箋は ばらばらに なります') + '</div>';
@@ -1470,7 +1480,7 @@ function opinionRows(){
   });
   /* ならべかた：班ごと（ボードの 上から）／シールの 多い順／書いた 順／あいうえお順。どれも まず 班の 順 */
   var order = {}; SPOTS.forEach(function(s, i){ order[s.team] = i; });
-  var sort = ui.fSort || 'board', nst = function(n){ return allStarsOf(n.id).filter(function(x){ return kindOf(x) !== 'thumb'; }).length; };
+  var sort = ui.fSort || 'board', nst = function(n){ return allStarsOf(n.id).filter(isSeal).length; };
   rows.sort(function(a, b){
     var t = order[a.team] - order[b.team]; if(t) return t;
     if(sort === 'stars') return nst(b) - nst(a) || (a.y - b.y) || (a.x - b.x);
@@ -1492,7 +1502,7 @@ function opinionRows(){
 /* シールを 全部の 回で（いいねは 別の 列）：第1回 星2 流れ星1 ／ 第2回 … */
 function sealSummary(n){
   var by = {};
-  allStarsOf(n.id).forEach(function(x){ var k = kindOf(x); if(k === 'thumb') return; var r = rdOf(x); (by[r] = by[r] || {})[k] = (by[r][k] || 0) + 1; });
+  allStarsOf(n.id).forEach(function(x){ var k = kindOf(x); if(!isSeal(x)) return; var r = rdOf(x); (by[r] = by[r] || {})[k] = (by[r][k] || 0) + 1; });
   return Object.keys(by).sort(function(a, b){ return a - b; }).map(function(r){ return '第' + r + '回 ' + KINDS.filter(function(K){ return by[r][K.k]; }).map(function(K){ return K.name + by[r][K.k]; }).join(' '); }).join(' ／ ');
 }
 function opHead(){ return OP_HEAD.concat(ui.fCmt ? ['コメント'] : []); }
@@ -1596,7 +1606,7 @@ function qKind(t){
 }
 function shokenEvidence(id){
   var c = child(id), mine = S.items.filter(function(n){ return n.kind === 'note' && n.author === id && n.face !== 'trash'; });
-  var qs = mine.map(function(n){ var st = allStarsOf(n.id).filter(function(x){ return kindOf(x) !== 'thumb'; }); return {n:n, kind:qKind(n.text), star:st.filter(function(x){ return kindOf(x) === 'star'; }).length, shoot:st.filter(function(x){ return kindOf(x) === 'shoot'; }).length, cm:commentsOf(n.id).length}; });
+  var qs = mine.map(function(n){ var st = allStarsOf(n.id).filter(isSeal); return {n:n, kind:qKind(n.text), star:st.filter(function(x){ return kindOf(x) === 'star'; }).length, shoot:st.filter(function(x){ return kindOf(x) === 'shoot'; }).length, cm:commentsOf(n.id).length}; });
   var ans = S.items.filter(function(n){ return n.kind === 'note' && n.ansBy === id && n.ans; });
   var cms = (S.comments || []).filter(function(x){ return x.viewer === id && x.text; }).map(function(x){ return {c:x, n:item(x.noteId)}; }).filter(function(x){ return x.n; });
   var hist = mine.filter(function(n){ return (n.hist || []).some(function(h){ return h.by === id; }); });
@@ -2014,6 +2024,16 @@ document.addEventListener('click', function(e){
   if(act === 'f-sug'){ var fi = $id('f-text'); if(fi){ fi.value = b.getAttribute('data-t'); fi.focus(); } return; }
   if(act === 'f-save'){ var v = $id('f-text').value; ui.sheet = null; commit(function(){ item(id).text = v; }); return; }
   if(act === 'del'){ ui.sheet = null; commit(function(){ dropArrows(id); S.items = S.items.filter(function(x){ return x.id !== id; }); }); return; }
+  if(act === 'honmei'){
+    var hn = item(id); if(isTeacher() || !canLike(hn)) return;
+    var had3 = myHm(id);
+    commit(function(){
+      S.stars = S.stars.filter(function(x){ return !(x.viewer === me && kindOf(x) === 'hm'); });  // 本命は 1人 1まい
+      if(!had3) S.stars.push({noteId:id, viewer:me, k:'hm', rd:0});
+    });
+    toast(had3 ? '本命を はずしました' : '本命に しました（前の 本命は ふつうの 付箋に もどります）');
+    render(); return;
+  }
   if(act === 'like'){
     var ln = item(id); if(!canLike(ln)) return;
     var had2 = likesOf(id).some(function(x){ return x.viewer === me; });
