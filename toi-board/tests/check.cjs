@@ -409,7 +409,8 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) failed+
   // 見合い会の 画面に 切り替わるまで 待つ（CI では 描き直しが 遅れる ことが ある）
   await page.waitForTimeout(1800);
   if (!(await cb.count())) { await page.evaluate(() => render()); }
-  await cb.waitFor({ state: 'attached', timeout: 20000 });
+  try { await cb.waitFor({ state: 'attached', timeout: 20000 }); }
+  catch (e) { console.log('DIAG', JSON.stringify(await page.evaluate(id => { var n = item(id); return { me, team: myTeam(), rs: rotState(myCls()), shown: n && shownNow(n), stackOf: n && n.stackOf, kb: n && n.kb, can: n && canComment(n), big: !!document.querySelector('.big'), bigs: [...document.querySelectorAll('.big')].map(e => e.dataset.id), view: (document.querySelector('#app') || {}).className, modes: S.modes.A }; }, tops[1]))); throw e; }
   await cb.scrollIntoViewIfNeeded();
   let cbb = null, bgb = null;
   for (let i = 0; i < 5 && !(cbb && bgb); i++) { cbb = await cb.boundingBox(); bgb = await page.locator(`.big[data-id="${tops[1]}"]`).boundingBox(); if (!(cbb && bgb)) await page.waitForTimeout(200); }
