@@ -469,6 +469,8 @@ function makeGas() {
     rh = O.as('p1' + D, 'apply', [{ up: [], del: [], star: [{ noteId: hB, k: 'hm', on: true }] }]);
     const onRows = O.sheets.stars.data.filter(r => r[3] === 'p1' + D && r[6] === 'hm' && r[4]);
     ok(rh.rejected.length === 0 && onRows.length === 1 && onRows[0][1] === hB, '別の 付箋を 本命に すると 前の 本命は 外れる（サーバーでも 1人 1まい）');
+    rh = O.as('p2' + D, 'apply', [{ up: [], del: [], star: [{ noteId: hB, k: 'hm', on: true }] }]);
+    ok(rh.rejected.length === 1 && O.sheets.stars.data.filter(r => r[1] === hB && r[6] === 'hm' && r[4]).length === 1, '1まいの 付箋は 1人しか 本命に できない（先に えらんだ 人が 優先）');
     rh = O.as('p3' + D, 'apply', [{ up: [], del: [], star: [{ noteId: hA, k: 'hm', on: true }] }]);
     ok(rh.rejected.length === 1, 'ほかの班の 付箋は 本命に できない');
     O.as('p1' + D, 'apply', [{ up: [], del: [], star: [{ noteId: hB, k: 'hm', on: false }] }]);

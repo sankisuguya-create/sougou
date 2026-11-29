@@ -742,6 +742,8 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) failed+
     ok(await page.evaluate(a => starsOf(a[1]).length === starsOf(a[1]).filter(isSeal).length, ids2), '本命は シールの 数に 入らない');
     await page.click('[data-act=honmei]');
     ok(await page.evaluate(a => !myHm(a[1]), ids2), 'もう一度 押すと 本命を はずせる');
+    ok(await page.evaluate(a => { var o = S.roster.find(c => c.id !== me && c.team === myTeam()); S.stars.push({noteId:a[0], viewer:o ? o.id : 'zz', k:'hm', rd:0}); ui.sheet = {type:'note', id:a[0]}; render(); var b = document.querySelector('.hmbtn'); var r = b && b.disabled && /ほかの 人/.test(b.textContent); S.stars = S.stars.filter(s => !(s.noteId === a[0] && s.k === 'hm')); return r; }, ids2), 'ほかの 人が 先に 本命に した 付箋は えらべない');
+    ok(await page.evaluate(a => { var n = item(a[0]); n.done = true; S.stars.push({noteId:a[0], viewer:me, k:'hm', rd:0}); render(); var el = document.querySelector('#board [data-id="' + a[0] + '"]'); var c = getComputedStyle(el).backgroundColor; S.stars = S.stars.filter(s => !(s.noteId === a[0] && s.k === 'hm')); n.done = false; render(); return c === 'rgb(249, 211, 223)'; }, ids2), 'もう知ってる（緑）より 本命（桜色）が 優先');
     await page.evaluate(() => { ui.sheet = null; render(); }); }
   // 見合い会の 一時停止：児童の 画面は ストップ画面
   ok(await page.evaluate(() => { var m = S.modes[myCls()] = S.modes[myCls()] || {}, keep = m.rot, ko = m.starOut; m.starOut = 'all'; m.rot = {min:4, start:nowMs() - 1000, paused:1000}; render(); var on = !!document.querySelector('.pausewall') && !document.querySelector('.gnotes'); m.rot = keep; m.starOut = ko; render(); return on; }), '見合い会の 一時停止中は 児童の 画面が ストップ画面');

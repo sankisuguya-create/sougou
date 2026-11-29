@@ -529,6 +529,8 @@ function apply(ops){
         var key0 = nId + '|' + k + '|' + rd + '|' + u.id, was = sidx[key0] !== undefined && sidx[key0] >= 0 && !!srows[sidx[key0]][4], hk = t && (t.team + '|' + k + '|' + rd);
         if(ok && !like && s.on && !was && (have[hk] || 0) >= quota_(k)) ok = false;
         if(!ok){ rejected.push('*' + nId + '|' + k); return; }
+        // 本命は 1まいの 付箋に 1人だけ（先に えらんだ 人が 優先）
+        if(k === 'hm' && s.on && srows.some(function(r){ return String(r[1]) === nId && String(r[6]) === 'hm' && r[4] && low_(r[3]) !== u.id; })){ rejected.push('*' + nId + '|hm'); return; }
         // 本命は 1人 1まい：ほかの 付箋の 自分の 本命は 外す
         if(k === 'hm' && s.on) srows.forEach(function(r, i){ if(low_(r[3]) === u.id && String(r[6]) === 'hm' && r[4] && String(r[1]) !== nId){ var off = r.slice(); off[4] = false; off[5] = v; ssh.getRange(i + 2, 1, 1, off.length).setValues([off]); srows[i] = off; teams[String(r[2])] = 1; } });
         if(s.on && !was) have[hk] = (have[hk] || 0) + 1;

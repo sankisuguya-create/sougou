@@ -80,7 +80,7 @@ svg.arrows line.hit{stroke:transparent;stroke-width:28}
 /* 本命（だれかが 本命に した 付箋）：桜色。もう知ってる・知っててほしい より 優先 */
 .note.hm,.note.hm.done,.note.hm.kb,.note.hm .layer{background:#F9D3DF}
 .note.hm::after{content:"本命";position:absolute;left:74px;top:-11px;z-index:3;background:#C2185B;color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px}
-.bignote.hm,.ngrid .bignote.hm,.bignote.hm textarea{background:#F9D3DF}.btn.hmbtn.on{background:#C2185B;border-color:#C2185B;color:#fff}
+.bignote.hm,.bignote.hm.done,.ngrid .bignote.hm,.bignote.hm textarea{background:#F9D3DF}.btn.hmbtn.on{background:#C2185B;border-color:#C2185B;color:#fff}
 .donemark{position:absolute;left:6px;bottom:4px;font-size:12px;font-weight:700;color:#2E5E1F;background:rgba(255,255,255,.7);border-radius:99px;padding:0 6px}
 .by{display:block;margin-top:4px;font-size:13px;color:#2E5E1F}
 .note.done .layer{background:var(--done)}
@@ -525,6 +525,8 @@ function starsOf(id){ var n = item(id), r = n ? curRound(n.team) : 1; return S.s
 function isSeal(s){ var k = kindOf(s); return k !== 'thumb' && k !== 'hm'; }
 function hmOf(id){ return S.stars.filter(function(s){ return s.noteId === id && kindOf(s) === 'hm'; }); }
 function myHm(id){ return hmOf(id).some(function(s){ return s.viewer === me; }); }
+/* ほかの 人が 先に 本命に した 付箋（1まいの 付箋に 1人だけ） */
+function otherHm(id){ return hmOf(id).some(function(s){ return s.viewer !== me; }); }
 /* 班の中の いいね：回に 関係なく 1人 1まいの 付箋に 1つ */
 function likesOf(id){ return S.stars.filter(function(s){ return s.noteId === id && kindOf(s) === 'thumb'; }); }
 function canLike(n){ return !isTeacher() && n && n.kind === 'note' && n.team === myTeam() && n.face !== 'trash'; }
@@ -1196,7 +1198,8 @@ function viewSheet(){
       L += '<button class="btn kbtag' + (n.kb ? ' on' : '') + '" data-act="kbtag" data-id="' + n.id + '" aria-pressed="' + !!n.kb + '">知っててほしい</button>';
       L += shownBefore(n) ? '<button class="btn" disabled title="前の 回で えらんだ 付箋は もう えらべません">第' + showRound(n) + '回で えらんだ</button>'
         : '<button class="btn' + (shownNow(n) ? ' on' : '') + '" data-act="showcase" data-id="' + n.id + '" aria-pressed="' + shownNow(n) + '">見てほしい</button>';
-      if(!isTeacher() && canLike(n)) L += '<button class="btn hmbtn' + (myHm(n.id) ? ' on' : '') + '" data-act="honmei" data-id="' + n.id + '" aria-pressed="' + myHm(n.id) + '">本命</button>';
+      if(!isTeacher() && canLike(n)) L += otherHm(n.id) ? '<button class="btn hmbtn" disabled title="ほかの 人が 先に 本命に しています">ほかの 人の 本命</button>'
+        : '<button class="btn hmbtn' + (myHm(n.id) ? ' on' : '') + '" data-act="honmei" data-id="' + n.id + '" aria-pressed="' + myHm(n.id) + '">本命</button>';
     }
     if(canEdit()){
       var FL = {front:'→表へ', back:'→うらへ', trash:'→🗑️へ'};
@@ -1858,6 +1861,7 @@ document.addEventListener('click', function(e){
   if(act === 'del'){ ui.sheet = null; commit(function(){ dropArrows(id); S.items = S.items.filter(function(x){ return x.id !== id; }); }); return; }
   if(act === 'honmei'){
     var hn = item(id); if(isTeacher() || !canLike(hn)) return;
+    if(otherHm(id)){ toast('ほかの 人が 先に 本命に しています'); return; }
     var had3 = myHm(id);
     commit(function(){
       S.stars = S.stars.filter(function(x){ return !(x.viewer === me && kindOf(x) === 'hm'); });  // 本命は 1人 1まい
