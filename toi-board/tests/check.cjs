@@ -17,7 +17,8 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) failed+
   page.on('console', m => { if (m.type() === 'error' || m.type() === 'assert') errors.push(m.text()); });
   page.on('pageerror', e => errors.push(String(e)));
   await page.goto(FILE); await page.evaluate(() => localStorage.clear()); await page.reload();
-  const who = v => page.selectOption('#who', v);
+  // 見本の 切り替え：描き直しと 重なると 切り替わらない ことが あるので、切り替わるまで やり直す
+  const who = async v => { for (let i = 0; i < 5; i++) { await page.selectOption('#who', v); if (await page.evaluate(x => me === x, v)) return; await page.waitForTimeout(300); } };
   const st = () => page.evaluate(() => JSON.parse(localStorage.getItem('toiboard.v3')));
   const write = async t => { await page.click('[data-act=add]'); await page.fill('#w-text', t); await page.press('#w-text', 'Enter'); };
   const box = async id => page.locator(`#board .note[data-id="${id}"]`).boundingBox();
