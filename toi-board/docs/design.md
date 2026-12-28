@@ -69,7 +69,7 @@
 - データが 消えない 決まりは setup/README.md の「書く」。
 
 ## GAS版
-setup/README.md。見本 src/index.html の PLATFORM 区間を src/platform-gas.js に 差し替えて dist/Index.html を 作る（node tools/build.cjs）。約90人の 同時アクセスに 備える 理由と しくみも setup/README.md。
+setup/README.md。見本 src/index.html の PLATFORM 区間を src/platform-gas.js に 差し替えて gas/Index.html を 作る（node tools/build.cjs）。約90人の 同時アクセスに 備える 理由と しくみも setup/README.md。
 
 ## 個人情報
 docs/privacy.md（どこに あるか・年度末の 消し方）。

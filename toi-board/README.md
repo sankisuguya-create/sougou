@@ -6,9 +6,9 @@
 | フォルダ | 中身 | 手で直すか |
 |---|---|---|
 | `src/` | 原本。`index.html`（見本＝画面の原本）・`platform-gas.js`（GAS用の保存部品）・`Code.gs`（サーバー） | **直すのはここだけ** |
-| `dist/` | GASに貼る3つ（`Code.gs`・`Index.html`・`Trial.html`）。`tools/build.cjs` が `src/` から作る | 直さない |
+| `gas/` | GASに貼る3つ（`Code.gs`・`Index.html`・`Trial.html`）。`tools/build.cjs` が `src/` から作る | 直さない |
 | `setup/` | 本番の設置手順 [setup/README.md](setup/README.md) と、最初の1回だけ使う `whoami/` | — |
-| `tools/` | `build.cjs`（src→dist）・`make-stickers.cjs`（シールの絵の正本） | — |
+| `tools/` | `build.cjs`（src→gas）・`make-stickers.cjs`（シールの絵の正本） | — |
 | `stickers/` | シール画像（`make-stickers.cjs` が作る） | 直さない |
 | `tests/` | 検査 | — |
 | `docs/` | 設計の理由 [design.md](docs/design.md)・個人情報の扱い [privacy.md](docs/privacy.md) | — |
@@ -16,8 +16,8 @@
 
 ## 直す流れ
 1. `src/` を直す
-2. `node tools/build.cjs` で `dist/` を作り直す（忘れると CI が失敗する）
-3. 検査してコミット・push → 校務PCで [setup/README.md](setup/README.md) の手順2のとおり `dist/` の3つを貼り直す
+2. `node tools/build.cjs` で `gas/` を作り直す（忘れると CI が失敗する）
+3. 検査してコミット・push → 校務PCで [setup/README.md](setup/README.md) の手順2のとおり `gas/` の3つを貼り直す
 
 ## 見本の動かし方
 `src/index.html` をブラウザで開き、上の「見本の切り替え」で先生／児童を切り替える（本番は Google アカウントで自動判定）。
