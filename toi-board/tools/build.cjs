@@ -1,11 +1,11 @@
-/* src/ から dist/ を 作る。GAS へ 貼るのは dist/ の 3つだけ（Code.gs・Index.html・Trial.html）。
+/* src/ から gas/ を 作る。GAS へ 貼るのは gas/ の 3つだけ（Code.gs・Index.html・Trial.html）。
    実行: node tools/build.cjs
-   - dist/Index.html … src/index.html（見本）の PLATFORM 区間を src/platform-gas.js に 差し替えた 本番画面
-   - dist/Trial.html … 見本の まま、体験の しるしを 立てた 体験版
-   - dist/Code.gs    … src/Code.gs の 写し
-   dist/ は 手で 直さない。CI が「ビルドし忘れ」を はねる（.github/workflows/check.yml）。 */
+   - gas/Index.html … src/index.html（見本）の PLATFORM 区間を src/platform-gas.js に 差し替えた 本番画面
+   - gas/Trial.html … 見本の まま、体験の しるしを 立てた 体験版
+   - gas/Code.gs    … src/Code.gs の 写し
+   gas/ は 手で 直さない。CI が「ビルドし忘れ」を はねる（.github/workflows/check.yml）。 */
 const fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'src'), DIST = path.join(ROOT, 'dist');
+const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'src'), GAS = path.join(ROOT, 'gas');
 const rd = f => fs.readFileSync(path.join(SRC, f), 'utf8');
 const die = m => { console.error(m); process.exit(1); };
 const src = rd('index.html'), plat = rd('platform-gas.js').trim(), code = rd('Code.gs');
@@ -21,8 +21,8 @@ if (!trial.includes('window.TOI_TRIAL = true')) die('体験版を 作れませ�
 // 生成物の しるし（意味は 持たせない。消えても 動く）
 const DT = '<!DOCTYPE html>\n', note = '<!-- 生成物：src/ を 直して node tools/build.cjs で 作る。手で 直さない -->\n';
 const mark = h => h.startsWith(DT) ? DT + note + h.slice(DT.length) : die('先頭が <!DOCTYPE html> ではありません');
-fs.mkdirSync(DIST, { recursive: true });
-fs.writeFileSync(path.join(DIST, 'Index.html'), mark(out));
-fs.writeFileSync(path.join(DIST, 'Trial.html'), mark(trial));
-fs.writeFileSync(path.join(DIST, 'Code.gs'), '/* 生成物：src/Code.gs の 写し。手で 直さない */\n' + code);
-console.log(`dist/ に Code.gs・Index.html・Trial.html を 作りました（画面 ${out.length} 字、API ${api}）`);
+fs.mkdirSync(GAS, { recursive: true });
+fs.writeFileSync(path.join(GAS, 'Index.html'), mark(out));
+fs.writeFileSync(path.join(GAS, 'Trial.html'), mark(trial));
+fs.writeFileSync(path.join(GAS, 'Code.gs'), '/* 生成物：src/Code.gs の 写し。手で 直さない */\n' + code);
+console.log(`gas/ に Code.gs・Index.html・Trial.html を 作りました（画面 ${out.length} 字、API ${api}）`);

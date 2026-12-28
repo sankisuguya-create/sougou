@@ -10,7 +10,7 @@
 
 ## 1. スプレッドシートを作る
 1. 新しいスプレッドシートを作り、拡張機能 → Apps Script を開きます。
-2. `dist/` の3つを貼ります（`Code.gs` をそのまま、HTMLファイルを `Index` と `Trial` という名前で作り `Index.html` と `Trial.html` の中身を）。`src/` のファイルは貼りません。
+2. `gas/` の3つを貼ります（`Code.gs` をそのまま、HTMLファイルを `Index` と `Trial` という名前で作り `Index.html` と `Trial.html` の中身を）。`src/` のファイルは貼りません。
    - **3つとも同じコミットのものを貼ってください**（一部だけ貼り直さない）。
    - 校務PCでは `https://cdn.jsdelivr.net/gh/sankisuguya-create/sougou@main/version.txt` を開き、「貼るファイル」の3行のアドレスから貼ります。この3行は版（タグ）で固定してあり、古い中身が返りません。
      version.txt 自体が古い時（更新日時が直近の変更より前）は、iPhone・私用PCで GitHub の最新のタグかコミット番号を見て、アドレスの `@` の後ろをそれに書き換えて開きます。

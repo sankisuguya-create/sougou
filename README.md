@@ -10,5 +10,5 @@
 [version.txt](https://cdn.jsdelivr.net/gh/sankisuguya-create/sougou@main/version.txt) を開き、「貼るファイル」の行のアドレス（版に固定）から貼る。push のたびに自動で書き換わる（`.github/workflows/version.yml`）。
 
 ## 約束
-- 各アプリの `src/` だけを直す。`dist/` は生成物（CI がビルドし忘れをはねる）。
+- 各アプリの `src/` だけを直す。`gas/` は生成物（CI がビルドし忘れをはねる）。
 - 児童の実名・学級情報は置かない。

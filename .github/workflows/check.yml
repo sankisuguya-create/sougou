@@ -1,4 +1,4 @@
-# dist/ が src/ から作り直されているか（ビルドし忘れ）と、検査が通るかを確かめる。
+# gas/ が src/ から作り直されているか（ビルドし忘れ）と、検査が通るかを確かめる。
 name: 検査
 
 on:
@@ -17,11 +17,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: dist/ が最新か（ビルドし忘れ）
+      - name: gas/ が最新か（ビルドし忘れ）
         run: |
           node tools/build.cjs
-          if ! git diff --exit-code -- dist; then
-            echo "::error::dist/ が src/ と合っていません。node tools/build.cjs を実行してコミットしてください。"
+          if ! git diff --exit-code -- gas; then
+            echo "::error::gas/ が src/ と合っていません。node tools/build.cjs を実行してコミットしてください。"
             exit 1
           fi
       - name: playwright を入れる
