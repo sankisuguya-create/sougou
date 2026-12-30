@@ -534,9 +534,22 @@ function makeGas() {
   ok(O.as(T, 'boot').roster.some(c => c.name === '架空 たろう') && !JSON.stringify(O.as('p9' + D, 'boot')).includes('架空'), '名前は 先生にだけ 届く（児童には 届かない）');
   let thr = ''; try { O.as('p1' + D, 'orgSet', ['A-1', 1]); } catch (e) { thr = e.message; }
   ok(/NOT_TEACHER/.test(thr), '児童は 先生の 決め方を つかえない');
+  // 所見：登録した 先生だけ。送った 項目だけ 重ねる
+  { let r = O.as(T, 'shokenPut', [[{ id: 'p1' + D, memo: '聞き取りに 行った' }, { id: 'nobody' + D, memo: 'x' }]]);
+    ok(r.ok && r.rejected.length === 1, '所見：名簿に いない 人は はねる');
+    O.as(T, 'shokenPut', [[{ id: 'p1' + D, kan: 3, text: '=1+1' }, { id: 'p2' + D, fix: true }]]);
+    let g = O.as(T, 'shokenGet');
+    ok(g['p1' + D].memo === '聞き取りに 行った' && g['p1' + D].kan === 3 && g['p1' + D].text === '　=1+1' && O.sheets['所見'].data.filter(x => x[0] === 'p1' + D).length === 1, '所見：別の 項目を 書いても 消えず 1人1行。「=」で 始まる 文は 数式に しない');
+    ok(g['p2' + D].fix === false, '所見：観点と 文が ない ものは 確定に ならない');
+    O.as(T, 'shokenPut', [[{ id: 'p1' + D, text: 'あ'.repeat(500), kan: 99 }]]); g = O.as(T, 'shokenGet');
+    ok(g['p1' + D].text.length === 400 && g['p1' + D].kan === 0, '所見：長すぎる 文・ない 観点は 直して のこす');
+    const er = []; for (const w of ['p1' + D, 'zz@edu.nishi.or.jp']) for (const f of ['shokenGet', 'shokenPut']) { try { O.as(w, f, [[{ id: 'p1' + D, memo: 'いたずら' }]]); er.push('通った'); } catch (e) { er.push(e.message); } }
+    ok(/NOT_TEACHER/.test(er[0]) && /NOT_TEACHER/.test(er[1]) && /READ_ONLY/.test(er[2]) && /READ_ONLY/.test(er[3]) && O.as(T, 'shokenGet')['p1' + D].memo === '聞き取りに 行った', '所見：児童・見るだけの 先生は 読めず 書けない');
+    ok(!JSON.stringify([O.as('p1' + D, 'boot'), O.as('p1' + D, 'poll', [{ teams: { 'A-1': 0 } }]), O.as(T, 'boot')]).includes('聞き取りに'), '所見：児童の 画面へ 送る ものに 所見は 入らない'); }
   // 「先生」シートに ない 先生の メール：見るだけ
   { const V = 'zz@edu.nishi.or.jp', bv = O.as(V, 'boot');
     ok(bv.me.role === 'teacher' && bv.me.ro === true && bv.items.length > 0, '登録の ない 先生は 見られる（見るだけ）');
+    ok(!JSON.stringify(bv).includes('架空'), '見るだけの 先生には 名前を 送らない');
     ok(O.as(T, 'boot').me.ro === undefined, '登録した 先生は 見るだけに ならない');
     const n0 = JSON.stringify(O.sheets.items.data), m0 = JSON.stringify(O.sheets.modes.data);
     const rv = O.as(V, 'apply', [{ up: [{ id: 's1', team: 'A-1', p: { text: '見るだけの 先生' }, u: [] }], del: [], star: [], modes: { cls: 'A', m: { view: 'grade' } } }]);
@@ -545,6 +558,11 @@ function makeGas() {
     ok(/READ_ONLY/.test(e1) && /READ_ONLY/.test(e2), '見るだけの 先生は 整理役・記号表を 変えられない'); }
   }
 
+  // 所見：GAS の 通り道で 読み・保存・開き直し
+  await ta.click('[data-act=ttab][data-k=shoken]'); await ta.waitForSelector('.skrow'); await ta.fill('#skm-0', '発表の 声が よく 届いた'); await ta.waitForFunction(() => document.getElementById('sk-stat').textContent === '保存ずみ', null, { timeout: 8000 });
+  ok(G.sheets['所見'].data.some(r => r[1] === '発表の 声が よく 届いた'), '所見：書いた 一言が スプレッドシートに のこる');
+  await ta.click('[data-act=ttab][data-k=mode]'); await ta.click('[data-act=ttab][data-k=shoken]'); await ta.waitForSelector('.skrow');
+  ok(await ta.inputValue('#skm-0') === '発表の 声が よく 届いた', '所見：タブを 開き直すと シートから 読む');
   // 先生の 一覧
   await ta.click('[data-act=ttab][data-k=list]');
   await openF(ta); await ta.click('[data-act=fface][data-f=all]');

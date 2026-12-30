@@ -2,11 +2,12 @@
    学年で 1つの スプレッドシートに 紐づけて 使う（拡張機能 → Apps Script）。
    画面は gas/Index.html（tools/build.cjs で src/index.html から 作る）。直すのは src/Code.gs。 */
 
-var API_VER = 19;
-var SH = {roster:'名簿', teachers:'先生', spots:'スポット', items:'items', stars:'stars', comments:'comments', modes:'modes', kigou:'記号'};
+var API_VER = 20;
+var SH = {roster:'名簿', teachers:'先生', spots:'スポット', items:'items', stars:'stars', comments:'comments', modes:'modes', kigou:'記号', shoken:'所見'};
 var HEAD = {
   '名簿':['メール', '組', '班', '番号', '名前（姓 名・なくてもよい）', 'よみ（せい めい・なくてもよい）'],
   '記号':['メール', '記号'],
+  '所見':['メール', '一言', '観点', '文', '確定', '更新日時'],
   '先生':['メール', '組（空なら最初の組）'],
   'スポット':['組', '班', 'スポット名'],
   'items':['id', 'team', 'face', 'json', 'ver', 'del', 'by', 'at'],
@@ -75,7 +76,7 @@ function selfCheck(){
 }
 /* 班（1-1 など）や id を 入れる 列。スプレッドシートは「1-1」を 日付に、「12」を 数に 自動で 変えるので、
    この 列だけ 書式を 文字（@）に する。シート全体を 文字に すると 削除の 印（false）が 文字の "FALSE" に なり、消えた 扱いに なるので しない */
-var TEXT_COLS = {items:[1, 2, 3], stars:[1, 2, 3, 4, 7], comments:[1, 2, 3, 4], modes:[1], '記号':[1, 2]};
+var TEXT_COLS = {items:[1, 2, 3], stars:[1, 2, 3, 4, 7], comments:[1, 2, 3, 4], modes:[1], '記号':[1, 2], '所見':[1, 2, 4]};
 function textFormat_(n, sh){
   (TEXT_COLS[n] || []).forEach(function(c){ sh.getRange(1, c, sh.getMaxRows(), 1).setNumberFormat('@'); });
 }
@@ -283,6 +284,38 @@ function kigou(){
     return have;
   } finally { lock.releaseLock(); }
 }
+/* 所見（先生が 書いた 一言・観点・文・確定）。登録した 先生だけ。児童・見るだけの 先生には 届かない */
+function shokenTeacher_(){ var u = who_(); if(u.role !== 'teacher') throw new Error('NOT_TEACHER'); if(u.ro) throw new Error('READ_ONLY'); return u; }
+function shokenGet(){
+  shokenTeacher_(); var out = {};
+  rows_(SH.shoken).forEach(function(r){ var id = low_(r[0]); if(id) out[id] = {memo:String(r[1] || ''), kan:Number(r[2]) || 0, text:String(r[3] || ''), fix:r[4] === true || String(r[4]).toUpperCase() === 'TRUE'}; });
+  return out;
+}
+/* rows：[{id, memo?, kan?, text?, fix?}]。送られた 項目だけ 重ねる（2人の 先生が 別の 項目を 書いても 消えない） */
+function shokenPut(rows){
+  shokenTeacher_();
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try{
+    var sh = sheet_(SH.shoken), now = new Date(), idx = {}, cur = rows_(SH.shoken), kids = {}, add = [], rejected = [];
+    cur.forEach(function(r, i){ var id = low_(r[0]); if(id) idx[id] = i; });
+    rows_(SH.roster).forEach(function(r){ if(r[0] !== '') kids[low_(r[0])] = 1; });
+    var txt = function(v, n){ v = String(v == null ? '' : v).slice(0, n); return /^[=+@\-]/.test(v) ? '　' + v : v; };  // 「=」で 始まる 文が 数式に ならないように
+    (rows || []).slice(0, 200).forEach(function(x){
+      var id = low_(x && x.id); if(!kids[id]){ rejected.push(String(id)); return; }
+      var i = idx[id], r = i === undefined ? [id, '', 0, '', false, now] : i < 0 ? add[-i - 1] : cur[i].slice();
+      if('memo' in x) r[1] = txt(x.memo, 100);
+      if('kan' in x){ var k = Math.floor(Number(x.kan)); r[2] = k >= 1 && k <= 8 ? k : 0; }
+      if('text' in x) r[3] = txt(x.text, 400);
+      if('fix' in x) r[4] = x.fix === true;
+      if(!r[2] || !String(r[3]).trim()) r[4] = false;   // 観点と 文が そろわない ものは 確定に しない
+      r[5] = now;
+      if(i === undefined){ add.push(r); idx[id] = -add.length; }
+      else if(i >= 0){ cur[i] = r; sh.getRange(i + 2, 1, 1, r.length).setValues([r]); }
+    });
+    if(add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, add[0].length).setValues(add);
+    return {ok:true, rejected:rejected};
+  } finally { lock.releaseLock(); }
+}
 function orgSet(team, no){
   var u = who_(); if(u.role !== 'teacher') throw new Error('NOT_TEACHER');
   if(u.ro) throw new Error('READ_ONLY');
@@ -303,7 +336,7 @@ function boot(){
   var u = who_();
   ensureFormat_();
   var roster = u.role === 'teacher'
-    ? rows_(SH.roster).filter(function(r){ return r[0] !== ''; }).map(function(r){ var cls = String(r[1]).trim(); return {id:low_(r[0]), cls:cls, team:cls + '-' + Number(r[2]), no:Number(r[3]), name:String(r[4] || '').trim(), yomi:String(r[5] || '').trim()}; })
+    ? rows_(SH.roster).filter(function(r){ return r[0] !== ''; }).map(function(r){ var cls = String(r[1]).trim(); return {id:low_(r[0]), cls:cls, team:cls + '-' + Number(r[2]), no:Number(r[3]), name:u.ro ? '' : String(r[4] || '').trim(), yomi:u.ro ? '' : String(r[5] || '').trim()}; })
     : [{id:u.id, cls:u.cls, team:u.team, no:u.no}];
   var p;
   if(u.role === 'teacher'){ var v = getVer_(); p = pull_(u, 0); p.all = v; }
