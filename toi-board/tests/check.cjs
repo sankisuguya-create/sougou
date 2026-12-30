@@ -917,6 +917,10 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) failed+
   ok((await card(k2).locator('.skf.bad').first().textContent()).includes('ほかの 子の 記録'), '所見：ほかの 子の 記録を 引用したら 赤い 印');
   ok((await card(k3).textContent()).includes('この子の 記録に ない') && (await card(k3).textContent()).includes('友だちの 名前（青空 たろう）'), '所見：記録に ない 引用と、文に 入った 友だちの 名前に 印');
   ok((await card(k4).textContent()).includes('観察が 必要：発表の ようす') && await sp.isVisible('.hint:has-text("この 組に ない 記号が 1つ")') && await sp.isVisible('.hint:has-text("読めない 行が 1つ")'), '所見：観察が 必要な 子・読めない 行を 知らせる');
+  { const hm = await sp.evaluate(() => new Promise(done => { const f = S.items.find(x => x.author === 'A02' && x.kind === 'note' && !x.kb && x.face === 'front'), m = S.items.find(x => x.author === 'A05' && x.kind === 'note' && !x.kb && x.face === 'front');
+      S.stars.push({ noteId: f.id, viewer: 'A01', k: 'hm', rd: 0 }, { noteId: m.id, viewer: 'A05', k: 'hm', rd: 0 });
+      setTimeout(() => { const t = shokenExport('A', ui.kigou).text, w = [skWhere('A01', f.text), skWhere('A05', m.text)]; S.stars = S.stars.filter(s => s.k !== 'hm'); done({ t, w }); }, 30); }));
+    ok(hm.t.includes('本命に選んだ問い（班の友だちが書いた問い）：') && hm.t.includes('本命に選んだ問い（自分が書いた問い）：') && hm.w.join() === 'hm,own', '所見：本命は だれが 書いた 問いかを 分けて わたし、友だちの 問いなら 印を 出す'); }
   if (gotKid) ok(await sp.evaluate(i => skWhere(i, shokenEvidence(i).got[0].text), gotKid) === 'got', '所見：友だちの コメントを 本人の ことばと 取りちがえない');
   await card(k1).locator('[data-act=skfix]').click(); await sp.waitForTimeout(100);
   ok(await card(k1).count() === 0 && (await sp.textContent('.skfix')).includes('確定 1／'), '所見：確定すると「まだ」から 消え、人数が すすむ');
