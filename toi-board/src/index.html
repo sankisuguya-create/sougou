@@ -305,7 +305,27 @@ details.more summary::after{content:" ▼"}details.more[open] summary::after{con
 .chip.on2{background:#EEF3F9;border-color:#EEF3F9;color:var(--ink);font-weight:700}
 .fpanel{border:2px solid var(--line);border-radius:12px;padding:4px 10px;margin:0 0 6px;background:#fff}
 .aimenu{display:inline-flex;gap:6px;flex-wrap:wrap}
-/* 所見：①〜④の 段を 1つずつ 出す。1人1行で、番号・名前・記録の 幅を そろえる */
+/* 所見：点と 線の 全体図。1人1行で、番号・名前・記録の 幅を そろえる */
+.skmap{display:flex;margin:4px 0 8px}.sklane{position:relative;flex:0 0 88px;font-size:13px;font-weight:700;color:var(--sub)}.sklane span{position:absolute;left:0}
+.skline{position:relative;flex:1 1 auto;height:160px}.skline svg{position:absolute;left:0;top:0}.skline line{stroke:#C4C9D0;stroke-width:3;stroke-dasharray:3 6}.skline line.did{stroke:var(--ink);stroke-dasharray:none}
+.skn{position:absolute;top:0;width:112px;height:84px;margin-left:-56px;border:0;background:none;padding:0;font:inherit;color:var(--sub)}.skn.out{top:76px}
+.skn i{position:absolute;left:50%;top:44px;transform:translate(-50%,-50%);width:36px;height:36px;box-sizing:border-box;border:3px solid #8A9099;border-radius:50%;background:#fff;font-style:normal;font-weight:700;line-height:30px;text-align:center}
+.skn b{position:absolute;left:0;right:0;top:2px;font-size:14px;white-space:nowrap}.skn.out b{top:auto;bottom:0}.skn small{position:absolute;left:0;right:0;top:64px;font-size:13px}
+.skn.did{color:var(--ink)}.skn.did i{background:var(--ink);border-color:var(--ink);color:#fff}.skn.now{color:var(--cat-1)}.skn.now i{width:46px;height:46px;line-height:38px;font-size:20px;background:var(--cat-1);border:4px solid #fff;box-shadow:0 0 0 3px var(--cat-1);color:#fff}.skn.now b{font-weight:900}.skn.now small{top:70px}
+.skn.now b{top:-4px}.skn.out.now b{top:auto;bottom:-6px}
+.teacher h2.sknow{display:flex;align-items:center;gap:12px;font-size:22px;margin:8px 0}.sknow i{flex:none;width:36px;height:36px;border-radius:50%;background:var(--cat-1);color:#fff;font-style:normal;text-align:center;line-height:36px}.sknow span{font-size:16px;color:var(--sub)}
+.skhow{margin:8px 0;padding-left:28px;font-size:18px}.skhow li{padding:8px 0}.skhow a.btn{display:inline-flex;align-items:center;text-decoration:none;color:#fff}.skhow kbd{border:2px solid var(--line);border-radius:6px;padding:2px 8px;background:#fff;font:inherit;font-weight:700}
+.btn.skdis{min-height:48px;margin-left:8px;font-size:14px}
+/* ふりかえりアンケート */
+.furi{padding:12px 16px;max-width:1200px}.skevx.furi{max-width:none}.fuhead{display:flex;justify-content:space-between;align-items:center}.fuhead h1{font-size:24px;margin:0}
+.fucols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px}.fucols h3{font-size:18px;margin:8px 0}.fug{margin:12px 0 4px;font-weight:700;color:var(--sub)}
+.fuo{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin:0 0 8px;padding:0 12px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:18px;font-weight:700;text-align:left}.fuo i{flex:none;width:36px;height:36px;border:2px solid var(--line);border-radius:50%;font-style:normal;text-align:center;line-height:32px;box-sizing:border-box}
+.fuo.on{border-color:var(--cat-1);background:var(--fill-a)}.fuo.on i{background:var(--cat-1);border-color:var(--cat-1);color:#fff}
+.fuq{display:block;margin:8px 0 4px;font-size:18px;font-weight:700}.futx{display:block;width:100%;box-sizing:border-box;min-height:88px;font:inherit;font-size:20px;line-height:1.6;border:2px solid var(--line);border-radius:12px;padding:8px 12px}.fuhow{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}.furi .fuhow .btn{min-height:56px}
+.fumem{background:#FFF9E6;border:2px solid var(--line);border-radius:12px;padding:8px 16px;margin:8px 0}.fumem summary{min-height:32px;font-weight:700;cursor:pointer}.fumem ul{margin:0 0 8px;padding-left:24px}.furi > .skend{justify-content:center}.furi > .skend .btn{min-width:200px}.fuok{font-weight:700;align-self:center}.fucall{display:flex;align-items:center;gap:16px}
+.fust{flex:0 0 88px;font-weight:700}.fuk{flex:1 1 auto;min-width:0}
+#print{display:none}@media print{body.printing > *:not(#print){display:none!important}body.printing #print{display:block;color:#000;font-size:14pt;line-height:1.5}}
+#print .ph{display:flex;justify-content:space-between;font-size:15pt}#print .pn{margin:1mm 0 2mm;font-size:12pt}#print .pc{display:grid;grid-template-columns:1fr 1fr;gap:8mm}#print .pb{border:.4mm solid #000;padding:2mm 3mm 3mm;margin:0 0 4mm;break-inside:avoid}#print .pg{margin:2mm 0 1mm;font-size:12pt}#print .po{display:flex;align-items:center;gap:4mm;margin:0;height:11mm;font-size:16pt}#print .po i{width:9mm;height:9mm;box-sizing:border-box;border:.4mm solid #000;border-radius:50%;text-align:center;line-height:8.2mm;font-style:normal;font-size:13pt}#print .pl{height:9.5mm;border-bottom:.25mm solid #444}
 .sktop{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:8px 0}.sktop .ssel{min-height:48px}.skstep button{min-height:48px;padding:0 14px}
 .skfix{font-weight:700}.sstat{font-size:14px;color:var(--sub)}.skng{color:#C0330A;font-weight:700}
 .skrow{display:flex;align-items:center;gap:8px;min-height:56px}.sklist > .skrow{border-top:1px solid #EEF0F2}
@@ -314,7 +334,7 @@ details.more summary::after{content:" ▼"}details.more[open] summary::after{con
 .skkan{flex:0 0 272px;min-height:48px}.skevx{background:#F4F7FB;border-radius:10px;padding:4px 16px;margin:4px 0 8px}
 .skcard{border:2px solid var(--line);border-radius:14px;padding:4px 12px 8px;margin:0 0 12px;background:#fff}
 .sktx{display:block;width:100%;box-sizing:border-box;min-height:92px;font:inherit;font-size:16px;line-height:1.7;border:2px solid var(--line);border-radius:10px;padding:8px 12px;resize:vertical}.sktx[readonly]{background:#F4F7FB}
-.skfoot{display:flex;justify-content:space-between;gap:12px;margin-top:4px}.skf{margin:2px 0;font-size:14px;font-weight:700}.skf.bad{color:#C0330A}.skf.warn{margin:2px 0;padding:0;border:0;background:none;color:#8A4B00}.skq{margin:0 0 4px}.skend{margin-top:16px;justify-content:flex-end}
+.skfoot{display:flex;justify-content:space-between;gap:12px;margin-top:4px}.skf{margin:2px 0;font-size:14px;font-weight:700}.skf.bad{color:#C0330A}.skf.warn{margin:2px 0;padding:0;border:0;background:none;color:#8A4B00}.skq{margin:0 0 4px}.skend{margin-top:16px}
 .sktw{overflow-x:auto}.sktable{border-collapse:collapse;width:100%;background:#fff;font-size:15px}.sktable th,.sktable td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top;line-height:1.6}.sktable th{background:#F4F7FB;white-space:nowrap}.sktable td:nth-child(-n+5){white-space:nowrap}
 .skl{margin:4px 0 10px;padding-left:20px}.skl li{margin:3px 0}
 .skout{width:100%;min-height:160px;font-size:14px;border:2px solid var(--line);border-radius:10px;padding:8px}
@@ -386,7 +406,7 @@ table.tally th{text-align:center;font-size:12px}
 <div id="net" class="net"></div>
 <script>
 /* ===== 語彙 ===== */
-var VER = 3, API_WANT = 20, GRID = 24, NOTE_W = 7, NOTE_H = 5;
+var VER = 3, API_WANT = 21, GRID = 24, NOTE_W = 7, NOTE_H = 5;
 var FACES = [
   {k:'front', label:'表がわ'},
   {k:'back',  label:'うらがわ'},
@@ -409,7 +429,7 @@ var MODES = [
   {k:'propose', label:'アイデア提案',      desc:'ほかの班の「いただきもの」に 付箋を 貼れる',   scoped:true},
   {k:'starOut', label:'見合い会の 画面',  desc:'入れると、この 組の 児童の 画面が 見合い会の 待ち画面に なる', scoped:true}
 ];
-function blankModes(){ return {view:'off', propose:'off', starIn:false, starOut:'off', round:1, orgMin:5, rotMin:4, rot:null, research:'off', orgMode:'on', cmtNo:'off'}; }
+function blankModes(){ return {view:'off', propose:'off', starIn:false, starOut:'off', round:1, orgMin:5, rotMin:4, rot:null, research:'off', orgMode:'on', cmtNo:'off', furi:'off'}; }
 /* 調べモード：組ごと。入れると 付箋の 右下に めくれが 出て、うらに しらべて わかった ことを 書ける */
 /* 知っててほしい（基本情報）：アピールしたい 問いの 前提に なる 付箋。青く なり、班の 面ごとに 1つの 山（表には「知っててほしいこと」）に まとまる */
 function kbOf(team, face){ return S.items.filter(function(x){ return x.kind === 'note' && x.kb && x.team === team && (!face || x.face === face); }).sort(function(a, b){ return (a.kbAt || 0) - (b.kbAt || 0) || String(a.id).localeCompare(String(b.id)); }); }
@@ -490,11 +510,16 @@ var Platform = {
     try{ localStorage.setItem(KEY + '.kigou', JSON.stringify(k)); }catch(e){}
     cb(k);
   },
-  shokenGet:function(cb){ var r = {}; try{ r = JSON.parse(localStorage.getItem(KEY + '.shoken') || '{}'); }catch(e){} setTimeout(function(){ cb(r); }, 0); },
+  lsGet:function(k){ try{ return JSON.parse(localStorage.getItem(KEY + k) || '{}'); }catch(e){ return {}; } },
+  lsSet:function(k, v){ try{ localStorage.setItem(KEY + k, JSON.stringify(v)); }catch(e){} },
+  shokenGet:function(cb){ var r = {rows:this.lsGet('.shoken'), furi:this.lsGet('.furi')}; setTimeout(function(){ cb(r); }, 0); },
   shokenPut:function(rows, cb){
-    var ok = true; try{ var r = JSON.parse(localStorage.getItem(KEY + '.shoken') || '{}'); rows.forEach(function(x){ var o = Object.assign({memo:'', kan:0, text:'', fix:false}, r[x.id], x); delete o.id; r[x.id] = o; }); localStorage.setItem(KEY + '.shoken', JSON.stringify(r)); }catch(e){ ok = false; }
+    var ok = true, r = this.lsGet('.shoken'); rows.forEach(function(x){ var o = Object.assign(skBlank(), r[x.id], x); delete o.id; r[x.id] = o; });
+    try{ localStorage.setItem(KEY + '.shoken', JSON.stringify(r)); }catch(e){ ok = false; }
     setTimeout(function(){ cb(ok); }, 0);
   },
+  furiGet:function(cb){ var r = {mine:this.lsGet('.furi')[me] || null, notes:S.items.filter(function(n){ return n.kind === 'note' && n.author === me && n.face !== 'trash'; }).map(function(n){ return n.text; }), hm:S.stars.filter(function(s){ return s.k === 'hm' && s.viewer === me && item(s.noteId); }).map(function(s){ return item(s.noteId).text; })}; setTimeout(function(){ cb(r); }, 0); },
+  furiPut:function(x, cb){ var r = this.lsGet('.furi'), t = isTeacher(), o = Object.assign({}, x, {by:t ? '先生' : '本人'}), res = {ok:true}; delete o.id; if(!t && !furiOn(myCls())) res = {ok:false, why:'closed'}; else if(t && r[x.id] && r[x.id].by !== '先生') res = {ok:false, why:'own'}; else { r[t ? x.id : me] = o; try{ localStorage.setItem(KEY + '.furi', JSON.stringify(r)); }catch(e){ res = null; } } setTimeout(function(){ cb(res); }, 0); },
   org:function(act, arg, cb){
     S.org = S.org || {};
     var t = act === 'set' ? arg.team : myTeam(), cur = orgOf(t), ok = true;
@@ -1126,6 +1151,7 @@ function viewChild(){
   if(rs.phase === 'wait') return viewWait();
   if(rs.phase === 'pause'){ ui.sheet = null; ui.selSeal = null; return '<div class="gal pausewall"><div class="pw-i">⏸</div><p class="pw-t">ちょっと ストップ</p><p class="pw-s">先生の 話を 聞こう</p></div>'; }
   if(running(rs)) return rs.team === myTeam() ? viewStage(rs) : viewGallery(rs);
+  if(ui.furi){ if(furiOn(myCls())) return viewFuri(); ui.furi = false; toast('先生が アンケートを とじました'); }
   var team = boardTeam(), sp = spot(team), mine = isMine(), m = M();
   var faces = visibleFaces();
   if(!faces.some(function(f){ return f.k === ui.face; })) ui.face = faces[0] ? faces[0].k : 'front';
@@ -1145,6 +1171,7 @@ function viewChild(){
   var kbb = kbButton(team);
   if(kbb) h += L.length ? kbb : kbb.replace('class="btn kbbtn"', 'class="btn kbbtn" style="margin-left:auto"');
   h += '</div>';
+  if(mine && furiOn(myCls())) h += '<div class="viewing fucall"><b>ふりかえりを 書こう</b><button class="btn primary" data-act="furi-open">ふりかえりを 書く</button></div>';
   if(!mine){
     h += '<div class="viewing">' + teamLabel(team) + '「' + esc(sp.name) + '」を 見ています'
       + (canPropose() && ui.face === 'gift' ? '<button class="btn primary" data-act="add">＋ アイデアを おくる</button>' : '')
@@ -1369,8 +1396,8 @@ function selRow(k, label, cur, opts, chg, desc){
 function doChg(chg, v){
   if(teacherRO() && !/^sk/.test(chg)){ toast('見るだけです（変えられるのは「先生」シートに 登録した 先生だけ）'); render(); return; }
   var mm = function(f){ commit(function(){ var m = S.modes[ui.tCls] = S.modes[ui.tCls] || blankModes(); f(m); }); ui.modeNote = ui.tCls; render(); };
-  if(chg === 'skcls'){ ui.skCls = v; ui.skEv = null; render(); return; }
-  if(chg.indexOf('skkan:') === 0){ skSet(chg.slice(6), {kan:Number(v)}); render(); return; }
+  if(chg === 'skcls'){ ui.skCls = v; ui.skEv = null; ui.skStep = null; ui.skScope = null; ui.skErr = null; ui.fuKid = null; render(); return; }
+  if(chg.indexOf('skkan:') === 0){ skSet(chg.slice(6), {kan:Number(v), hand:true}); render(); return; }
   if(chg === 'view' || chg === 'propose') return mm(function(m){ m[chg] = v; });
   if(chg === 'orgmin') return mm(function(m){ m.orgMin = Number(v); });
   if(chg === 'rotmin') return mm(function(m){ m.rotMin = Number(v); });
@@ -1447,25 +1474,31 @@ function aiText(k){ var g = AI_GOALS.filter(function(x){ return x.k === k; })[0]
    Gemini へは 共通基盤 §8 の 書き出し（乱数の 記号・本文中の 名前の 置き換え・先生が 確かめてから 貼る）だけで 渡す */
 var KIGOU_CHARS = 'abcdefghijkmnpqrstuvwxyz23456789';
 /* 単元名（所見の 書き出しに 使う）と、学校の 8観点を この 単元の 姿に した もの。来年度・別の 単元は ここを 直す。
-   s：画面の 短い 名前／t：学校の 観点／p：この 単元での 姿／ex：書き方の 例（〇〇は 実際の ことばに） */
+   g・k：アンケートの まとまりと 児童の ことば／s：画面の 短い 名前／t：学校の 観点／p：この 単元での 姿／ex：書き方の 例（〇〇は 実際の ことばに） */
 var SK_UNIT = '見つけよう！伝えよう！西宮の魅力';
 var SK_KAN = [
-  {n:1, s:'知識・技能を身に付ける', t:'課題解決に必要な知識・技能を身に付けようとする力', p:'担当スポットの基本の事実を確かめ、説明できるようになろうとしている', ex:'〇〇がいつ、何のためにつくられたのかに関心をもち、基本の事実を確かめました。分かったことを自分の言葉で付箋に書き、班の友だちに伝えました。'},
-  {n:2, s:'総合的に考え、深める', t:'総合的に考え、深めようとする力', p:'調べた事実を、ほかの事実や自分のくらしとつなげて考えている', ex:'〇〇について調べた事実を、昔の出来事や今のくらしとつなげて考えました。「〇〇」と、分かったことをもとに考えを深めました。'},
-  {n:3, s:'課題を立てる', t:'課題を立てる力', p:'疑問から問いを立て、直したり新しい問いを生み出したりし、本命の問いを選んでいる', ex:'〇〇に疑問をもち、「〇〇」という課題を立てました。はじめの問いを「〇〇」と書き直し、調べたいことをはっきりさせました。'},
-  {n:4, s:'情報を活用する', t:'情報を活用する力', p:'本・インターネット・現地・人から情報を集め、必要なものを選んで使っている', ex:'〇〇について本やインターネットで調べ、分からないことは地域の方に聞きました。集めた情報の中から、必要なものを選んで使いました。'},
-  {n:5, s:'まとめ、表現する', t:'自分の考えをまとめ、表現する力', p:'来る人を思い浮かべ、書き方や話し方を工夫している', ex:'〇〇の魅力を来る人に伝えようと、見出しや写真の使い方を工夫して壁新聞にまとめました。聞く人に伝わる順序を考えて発表しました。'},
-  {n:6, s:'主体的・協働的に取り組む', t:'主体的・協働的に取り組む力', p:'役割を引き受け、友だちと相談しながら進めている', ex:'班の友だちと役割を分けて〇〇を調べました。自分の分かったことを進んで伝え、友だちと相談しながら学習を進めました。'},
-  {n:7, s:'自己理解・他者理解', t:'自己理解・他者理解する力', p:'友だちの問いや考えのよさ、自分のよさに気づいている', ex:'問い見合い会で友だちの問いを読み、「〇〇」とそのよさを言葉にして伝えました。友だちの考えのよさに目を向けながら、学習を進めました。'},
-  {n:8, s:'自己の生き方を見つめる', t:'自己の生き方を見つめる力', p:'西宮との関わりを自分のこととして、これからを考えている', ex:'〇〇を守ってきた人の思いにふれ、自分にできることを考えました。これからも地域に関わっていきたいという思いをもちました。'}
+  {n:1, g:'しらべた・考えた', k:'スポットの ことを くわしく 知ろうと した', s:'知識・技能を身に付ける', t:'課題解決に必要な知識・技能を身に付けようとする力', p:'担当スポットの基本の事実を確かめ、説明できるようになろうとしている', ex:'〇〇がいつ、何のためにつくられたのかに関心をもち、基本の事実を確かめました。分かったことを自分の言葉で付箋に書き、班の友だちに伝えました。'},
+  {n:2, g:'しらべた・考えた', k:'分かった ことを つなげて 考えた', s:'総合的に考え、深める', t:'総合的に考え、深めようとする力', p:'調べた事実を、ほかの事実や自分のくらしとつなげて考えている', ex:'〇〇について調べた事実を、昔の出来事や今のくらしとつなげて考えました。「〇〇」と、分かったことをもとに考えを深めました。'},
+  {n:3, g:'問い・じょうほう・つたえ方', k:'いい「？」を 見つけた・えらんだ', s:'課題を立てる', t:'課題を立てる力', p:'疑問から問いを立て、直したり新しい問いを生み出したりし、本命の問いを選んでいる', ex:'〇〇に疑問をもち、「〇〇」という課題を立てました。はじめの問いを「〇〇」と書き直し、調べたいことをはっきりさせました。'},
+  {n:4, g:'問い・じょうほう・つたえ方', k:'いろいろな 方法で しらべた', s:'情報を活用する', t:'情報を活用する力', p:'本・インターネット・現地・人から情報を集め、必要なものを選んで使っている', ex:'〇〇について本やインターネットで調べ、分からないことは地域の方に聞きました。集めた情報の中から、必要なものを選んで使いました。'},
+  {n:5, g:'問い・じょうほう・つたえ方', k:'つたわるように くふうした', s:'まとめ、表現する', t:'自分の考えをまとめ、表現する力', p:'来る人を思い浮かべ、書き方や話し方を工夫している', ex:'〇〇の魅力を来る人に伝えようと、見出しや写真の使い方を工夫して壁新聞にまとめました。聞く人に伝わる順序を考えて発表しました。'},
+  {n:6, g:'みんなと・じぶん', k:'なかまと 力を 合わせた', s:'主体的・協働的に取り組む', t:'主体的・協働的に取り組む力', p:'役割を引き受け、友だちと相談しながら進めている', ex:'班の友だちと役割を分けて〇〇を調べました。自分の分かったことを進んで伝え、友だちと相談しながら学習を進めました。'},
+  {n:7, g:'みんなと・じぶん', k:'友だちや じぶんの よさに 気づいた', s:'自己理解・他者理解', t:'自己理解・他者理解する力', p:'友だちの問いや考えのよさ、自分のよさに気づいている', ex:'問い見合い会で友だちの問いを読み、「〇〇」とそのよさを言葉にして伝えました。友だちの考えのよさに目を向けながら、学習を進めました。'},
+  {n:8, g:'みんなと・じぶん', k:'これから こうしたいと 思った', s:'自己の生き方を見つめる', t:'自己の生き方を見つめる力', p:'西宮との関わりを自分のこととして、これからを考えている', ex:'〇〇を守ってきた人の思いにふれ、自分にできることを考えました。これからも地域に関わっていきたいという思いをもちました。'}
 ];
 function skKan(n){ return SK_KAN.filter(function(K){ return K.n === Number(n); })[0]; }
 /* 先生が 書いた もの（一言・観点・文・確定）。SK.rows：メール → {memo, kan, text, fix}。サーバーの「所見」シートに のこす */
-var SK = {rows:null, loading:false, fail:false, dirty:{}, busy:false, t:null, q:{}, imp:null};
-function skRow(id){ return (SK.rows && SK.rows[id]) || {memo:'', kan:0, text:'', fix:false}; }
+var SK = {rows:null, furi:{}, loading:false, fail:false, dirty:{}, busy:false, t:null, alt:{}, imp:null, qc:{}, A:null};
+function skBlank(){ return {memo:'', kan:0, text:'', quote:'', hand:false, fix:false}; }
+function skRow(id){ return (SK.rows && SK.rows[id]) || skBlank(); }
 function skLoad(){
   if(SK.loading) return; SK.loading = true;
-  Platform.shokenGet(function(r){ SK.loading = false; SK.fail = !r; if(r){ Object.keys(SK.dirty).forEach(function(id){ r[id] = Object.assign({memo:'', kan:0, text:'', fix:false}, r[id], SK.dirty[id]); }); SK.rows = r; } render(); });
+  var go = function(k){
+    if(!k){ SK.loading = false; SK.fail = true; render(); return; }
+    ui.kigou = k;
+    Platform.shokenGet(function(r){ SK.loading = false; SK.fail = !r; if(r){ var w = r.rows || {}; Object.keys(SK.dirty).forEach(function(id){ w[id] = Object.assign(skBlank(), w[id], SK.dirty[id]); }); SK.rows = w; SK.furi = r.furi || {}; SK.qc = {}; SK.A = null; } render(); });
+  };
+  if(ui.kigou) go(ui.kigou); else Platform.kigou(go);
 }
 function skSet(id, patch){
   SK.rows = SK.rows || {}; SK.rows[id] = Object.assign({}, skRow(id), patch); SK.dirty[id] = Object.assign(SK.dirty[id] || {}, patch);
@@ -1490,7 +1523,7 @@ function skStatHTML(){
 function skStat(){ var el = document.getElementById('sk-stat'); if(el) el.innerHTML = skStatHTML(); }
 window.addEventListener('beforeunload', function(e){ if(Object.keys(SK.dirty).length || SK.busy){ skFlush(); e.preventDefault(); e.returnValue = ''; } });
 
-function skWipe(){ if(Platform.demo){ try{ localStorage.removeItem(KEY + '.shoken'); }catch(e){} SK.rows = null; SK.dirty = {}; SK.q = {}; SK.imp = null; } }
+function skWipe(){ if(!Platform.lsSet) return; Platform.lsSet('.shoken', {}); Platform.lsSet('.furi', {}); SK.rows = null; SK.furi = {}; SK.dirty = {}; SK.alt = {}; SK.imp = null; }
 function skCls(){ return ui.skCls || ui.tCls; }
 function skKids(cls){ return S.roster.filter(function(c){ return c.cls === cls; }).sort(function(a, b){ return a.no - b.no || (a.team < b.team ? -1 : 1); }); }
 /* その子の 記録。own：本人の ことば（問い・書き直す前・うら・コメント）、got：友だちから もらった コメント */
@@ -1508,6 +1541,7 @@ function shokenEvidence0(id){
   var e = {c:c, qs:mine.filter(function(n){ return !n.kb; }), kb:mine.filter(function(n){ return n.kb; }), ans:ans, cms:cms, hm:hm, hmOther:hm.filter(function(n){ return n.author !== id; }), olds:olds,
     got:[].concat.apply([], mine.map(function(n){ return commentsOf(n.id).filter(function(x){ return x.viewer !== id && x.text; }).map(function(x){ return {text:x.text, n:n}; }); }))};
   e.own = [].concat(mine.map(function(n){ return n.text; }), [].concat.apply([], mine.map(olds)), ans.map(function(n){ return n.ans; }), cms.map(function(x){ return x.text; }));
+  var fu = e.furi = skFuri(id) || null; if(fu) e.own = e.own.concat([fu.why, fu.learn, fu.craft, fu.after].filter(Boolean));
   e.n = mine.length + ans.length + cms.length;
   return e;
 }
@@ -1555,6 +1589,7 @@ function shokenPrompt(){
     '・記録にないことは書かない。「大切さを実感した」「意欲が高まった」のような心の動きは、記録か担任の一言にある時だけ書く。',
     '・「本命に選んだ問い」は、その児童が壁新聞の記事にしようと自分で1つ選んだ問い。問いを取り上げる時は、ほかの問いより先に、これを使う。',
     '・本命が「班の友だちが書いた問い」の時は、「課題を立てた」と書かず、「選んだ」と書く。',
+    '・「本人が選んだ姿」がある児童は、その観点を第一候補にする。ただし、書いた内容や記録がその観点に合わない時は、合う観点を選ぶ。',
     '・「友だちからもらったコメント」は、本人の言葉ではない。本人が言ったように書かない。',
     '・所見の文は「「' + SK_UNIT + '」では、」で始める。2文で、「」と単元名をふくめて80〜120字。です・ます調。できたことを書く。点数・段階・ほかの児童との比較・否定は書かない。',
     '・所見の文に、〔 〕の記号や児童の名前を書かない。',
@@ -1567,11 +1602,12 @@ function shokenPrompt(){
     '〔記号〕 | 観点の番号 | 根拠の引用 | 所見の文',
     '例：〔zz〕 | 3 | どうして〇〇なの？ | 「' + SK_UNIT + '」では、……。', '', '# 児童の記録']).join('\n');
 }
-function shokenExport(cls, kig){
+function shokenExport(cls, kig, only){
   var A = anonymizer(kig), L = [], skip = [], a = A.run, n = 0;
   skKids(cls).forEach(function(c){
-    var e = shokenEvidence(c.id), memo = skRow(c.id).memo;
-    if(!e.n && !e.hm.length && !memo){ skip.push(c.id); return; }
+    if(only && only.indexOf(c.id) < 0) return;
+    var e = shokenEvidence(c.id), memo = skRow(c.id).memo, fu = e.furi;
+    if(!e.n && !e.hm.length && !fu && !memo){ skip.push(c.id); return; }
     n++;
     L.push('', '## 〔' + (kig[c.id] || '??') + '〕', '担当スポット：' + a(spot(c.team).name));
     if(e.hm.length) e.hm.forEach(function(x){ L.push('本命に選んだ問い（' + (x.author === c.id ? '自分が書いた問い' : '班の友だちが書いた問い') + '）：' + a(x.text)); });
@@ -1580,6 +1616,13 @@ function shokenExport(cls, kig){
     if(e.ans.length){ L.push('調べて分かったこと：'); e.ans.forEach(function(x){ L.push('・「' + a(x.text) + '」について：' + a(x.ans)); }); }
     if(e.cms.length){ L.push('ほかの班の問いに自分が書いたコメント（この問いのどこがいい？）：'); e.cms.forEach(function(x){ L.push('・「' + a(x.n.text) + '」へ：' + a(x.text)); }); }
     if(e.got.length){ L.push('友だちからもらったコメント（本人の言葉ではない）：'); e.got.forEach(function(x){ L.push('・「' + a(x.n.text) + '」に：' + a(x.text)); }); }
+    if(fu){
+      if(skKan(fu.kan)) L.push('本人が選んだ姿：' + fu.kan + '「' + skKan(fu.kan).k + '」');
+      if(fu.why) L.push('そう思ったわけ（本人）：' + a(fu.why));
+      if((fu.how || []).length || fu.learn) L.push('役に立った調べ方と分かったこと（本人）：' + (fu.how || []).map(function(j){ return FURI_HOW[j]; }).join('・') + (fu.learn ? '／' + a(fu.learn) : ''));
+      if(fu.craft) L.push('伝わるようにくふうしたこと（本人）：' + a(fu.craft));
+      if(fu.after) L.push('考えが変わったこと・これからしたいこと（本人）：' + a(fu.after));
+    }
     if(memo) L.push('担任の一言：' + a(memo));
   });
   return {text:shokenPrompt() + L.join('\n'), n:n, skip:skip, marks:A.marks, skipped:A.skipped, noNames:A.noNames};
@@ -1614,26 +1657,34 @@ function skWhere(id, words, conv){
 }
 var SK_WHERE = {hm:['warn', '友だちが 書いた 問いです（本命に えらんだ もの。「課題を立てた」と 書かれて いないか 確かめて ください）'], got:['warn', '友だちが 書いた ことばです（本人の ことばでは ない）'], other:['bad', 'ほかの 子の 記録に ある ことばです'], '':['bad', 'この子の 記録に ない ことばです']};
 function skImport(txt, cls){
-  var P = shokenParse(txt), kig = ui.kigou || {}, inv = {}, A = anonymizer(kig); Object.keys(kig).forEach(function(id){ inv[kig[id]] = id; });
-  var R = {cls:cls, got:{}, bad:P.bad, unknown:0, kept:0, see:{}};
+  var P = shokenParse(txt), kig = ui.kigou || {}, inv = {}; Object.keys(kig).forEach(function(id){ inv[kig[id]] = id; });
+  var R = {cls:cls, got:{}, bad:P.bad, unknown:0, kept:0, hand:0, see:{}, other:{}};
   P.rows.forEach(function(x){
-    var id = inv[x.sym], c = id && child(id); if(!c || c.cls !== cls){ R.unknown++; return; }
-    if(R.got[id]) return; R.got[id] = 1;
-    if(skRow(id).fix){ R.kept++; return; }   // 確定した 人は 上書き しない
-    if(x.see){ R.see[id] = restoreNames(x.text || x.quote, kig); return; }
-    var qs = x.quote.split(/[／]|」\s*「/).map(function(q){ return q.trim(); }).filter(Boolean), bad = null;
-    qs.forEach(function(q){ var w = skWhere(id, q, A.run); if(SK_WHERE[w] && (!bad || SK_WHERE[w][0] === 'bad')) bad = {w:w, q:q}; });
-    SK.q[id] = {q:restoreNames(x.quote, kig), none:!qs.length, bad:bad && {w:bad.w, q:restoreNames(bad.q, kig)}};
-    skSet(id, {kan:x.kan, text:restoreNames(x.text, kig).slice(0, 400)});
+    var id = inv[x.sym], c = id && child(id);
+    if(!c || c.cls !== cls){ R.unknown++; if(c) R.other[c.cls] = (R.other[c.cls] || 0) + 1; return; }
+    if(R.got[id]) return; R.got[id] = 1; var r = skRow(id);
+    if(r.fix){ R.kept++; return; }   // 確定した 人は 上書き しない
+    if(x.see){ if(!r.text.trim()) R.see[id] = restoreNames(x.text || x.quote, kig); return; }
+    var nw = {kan:x.kan, text:restoreNames(x.text, kig).slice(0, 400), quote:x.quote.slice(0, 200) || '（なし）', hand:false};
+    if(r.hand && r.text.trim()){ R.hand++; SK.alt[id] = nw; return; }   // 手で 直した 文は 消さず、新しい 案を ならべる
+    skSet(id, nw);
   });
   R.n = Object.keys(R.got).length; SK.imp = R; skFlush();
   return R;
 }
+/* 根拠の 引用を 照合（記号の ままの 文どうしで くらべる）。同じ ものは 1回だけ 数える */
+function skQuote(id, q){
+  var key = id + '|' + q; if(SK.qc[key] !== undefined) return SK.qc[key];
+  if(!SK.A) SK.A = anonymizer(ui.kigou || {});
+  var bad = null; q.split(/[／]|」\s*「/).map(function(x){ return x.trim(); }).filter(Boolean).forEach(function(x){ var w = skWhere(id, x, SK.A.run); if(SK_WHERE[w] && (!bad || SK_WHERE[w][0] === 'bad')) bad = {w:w, q:x}; });
+  return SK.qc[key] = bad;
+}
 /* 確かめる 印。文を 直すと その場で 変わる */
 function skFlags(id){
-  var r = skRow(id), out = [], q = SK.q[id], c = child(id); if(!r.text) return out;
-  if(q && q.none) out.push(['bad', '根拠の 引用が ありません']);
-  if(q && q.bad) out.push([SK_WHERE[q.bad.w][0], '根拠「' + q.bad.q + '」は、' + SK_WHERE[q.bad.w][1]]);
+  var r = skRow(id), out = [], c = child(id), fu = skFuri(id); if(!r.text) return out;
+  if(r.quote === '（なし）') out.push(['bad', '根拠の 引用が ありません', 1]);
+  else if(r.quote){ var q = skQuote(id, r.quote); if(q) out.push([SK_WHERE[q.w][0], '根拠「' + restoreNames(q.q, ui.kigou || {}) + '」は、' + SK_WHERE[q.w][1], 1]); }
+  if(fu && fu.kan && r.kan && fu.kan !== r.kan) out.push(['warn', '本人は「' + fu.kan + ' ' + skKan(fu.kan).k + '」を えらんで います']);
   (r.text.split(SK_UNIT).join('').match(/「[^「」]+」/g) || []).forEach(function(m){ var w = skWhere(id, m); if(SK_WHERE[w]) out.push([SK_WHERE[w][0], '文の 中の ' + m + 'は、' + SK_WHERE[w][1]]); });
   if(/〔/.test(r.text)) out.push(['bad', '記号が のこって います']);
   var t = normJa(r.text).replace(/ /g, '');
@@ -1641,81 +1692,204 @@ function skFlags(id){
   if(r.text.indexOf('「' + SK_UNIT + '」では、') !== 0) out.push(['warn', '「単元名」では、で 始まって いません']);
   return out;
 }
-function skFlagHTML(id){ return skFlags(id).map(function(f){ return '<p class="skf ' + f[0] + '">' + (f[0] === 'bad' ? '✕ ' : '△ ') + esc(f[1]) + '</p>'; }).join(''); }
+function skFlagHTML(id){ return skFlags(id).map(function(f){ return '<p class="skf ' + f[0] + '">' + (f[0] === 'bad' ? '✕ ' : '△ ') + esc(f[1]) + (f[2] && !skRow(id).fix ? ' <button class="btn skdis" data-act="skqdel" data-id="' + esc(id) + '">文は 本当なので 印を 消す</button>' : '') + '</p>'; }).join(''); }
 /* ---- ④ Excel・スプレッドシートに 貼る 表：番号の 順、1人1行。まだの 人も 空けて ならべる（貼り先の 名簿と 行が ずれない） ---- */
 var SK_HEAD = ['組', '番号', '名前', '観点', '観点の 名前', '所見'];
 function skTable(cls){ return skKids(cls).map(function(c){ var r = skRow(c.id), K = r.fix && skKan(r.kan); return [c.cls, c.no, c.name || '', K ? K.n : '', K ? K.s : '', K ? r.text : '']; }); }
 function skCell(v){ v = String(v).replace(/[\t\r\n]+/g, ' ').replace(/"/g, '”'); return /^[=+\-@]/.test(v) ? '　' + v : v; }
 function skTSV(rows){ return rows.map(function(r){ return r.map(skCell).join('\t'); }).join('\n'); }
 
+/* 体験だけ：Gemini を 使わずに 最後まで 試せる 見本の 返答（引用の まちがい・足りない 人も まぜる） */
+function skSample(cls){
+  var L = [], U = '「' + SK_UNIT + '」では、', i = 0;
+  skKids(cls).forEach(function(c){
+    var e = shokenEvidence(c.id), sym = '〔' + ui.kigou[c.id] + '〕', q = (e.hm[0] || e.qs[0] || {}).text; if(!q) return; i++;
+    if(i === 4) return;
+    if(i === 3){ L.push(sym + ' | 3 | どうして ここに きょうりゅうが いるの？ | ' + U + '担当スポットに疑問をもち、「' + q + '」という課題を立てました。友だちと問いを見合い、調べたいことを選びました。'); return; }
+    L.push(sym + ' | 3 | ' + q + ' | ' + U + spot(c.team).name + 'に疑問をもち、「' + q + '」という課題を立てました。問い見合い会では、ほかの班の問いを読み、自分の問いを見直しました。');
+  });
+  return L.join('\n');
+}
 function skEvHTML(id){
   var e = shokenEvidence(id), ul = function(t, a){ return a.length ? '<p><b>' + t + '</b></p><ul class="skl">' + a.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' : ''; };
-  return (ul('本命', e.hm.map(function(n){ return esc(n.text) + (n.author === id ? '' : '（友だちが 書いた 問い）'); })) + ul('書いた 問い', e.qs.map(function(n){ return e.olds(n).map(function(t){ return esc(t) + ' → '; }).join('') + esc(n.text); }))
+  var fu = e.furi, fh = fu ? '<p><b>アンケート</b></p><ul class="skl"><li>' + (skKan(fu.kan) ? fu.kan + ' ' + skKan(fu.kan).k : '') + '</li>' + FURI_Q.map(function(q){ var t = (q.how ? (fu.how || []).map(function(j){ return FURI_HOW[j]; }).join('・') + ' ' : '') + (fu[q.f] || ''); return t.trim() ? '<li>' + q.no + ' ' + esc(t) + '</li>' : ''; }).join('') + '</ul>' : '';
+  return (fh + ul('本命', e.hm.map(function(n){ return esc(n.text) + (n.author === id ? '' : '（友だちが 書いた 問い）'); })) + ul('書いた 問い', e.qs.map(function(n){ return e.olds(n).map(function(t){ return esc(t) + ' → '; }).join('') + esc(n.text); }))
     + ul('知っててほしい', e.kb.map(function(n){ return esc(n.text); })) + ul('調べて 分かった こと', e.ans.map(function(n){ return esc(n.text) + '：' + esc(n.ans); }))
     + ul('自分が 書いた コメント', e.cms.map(function(x){ return '「' + esc(x.n.text) + '」へ：' + esc(x.text); })) + ul('もらった コメント', e.got.map(function(x){ return '「' + esc(x.n.text) + '」に：' + esc(x.text); }))) || '<p>記録が ありません</p>';
 }
 function skWho(c){ return '<b class="skno">' + c.no + '</b><span class="sknm">' + esc(c.name || teamLabel(c.team)) + '</span>'; }
 function skEv(c){
   var e = shokenEvidence(c.id), on = ui.skEv === c.id;
-  return '<button class="btn skevb" data-act="skev" data-id="' + esc(c.id) + '" aria-expanded="' + on + '">' + (e.n || e.hm.length ? '記録 ' + e.n : '記録なし') + (on ? ' ▲' : ' ▼') + '</button>';
+  return '<button class="btn skevb" data-act="skev" data-id="' + esc(c.id) + '" aria-expanded="' + on + '">' + (e.n || e.hm.length || e.furi ? '記録 ' + e.n + (e.furi ? '＋' : '') : '記録なし') + (on ? ' ▲' : ' ▼') + '</button>';
 }
+/* ---- 全体図：点（すること）と 線（順番）。上の 段＝といボード、下の 段＝ほかの 画面。いま・すんだ・これから を 形と 番号で 分ける ---- */
+var SK_MAP = [
+  {n:1, t:'アンケート', h:'児童に えらんで もらう'}, {n:2, t:'一言を 足す', h:'ボードに ない 姿を 書く'}, {n:3, t:'コピーする', h:'Gemini に わたす 文章を コピー'},
+  {n:4, t:'Gemini に 貼る', h:'Gemini に 貼って 送る', out:1}, {n:5, t:'返答を 貼る', h:'Gemini の 返答を ここに 貼る'}, {n:6, t:'確かめる', h:'文を 読んで 確定する'},
+  {n:7, t:'表を コピー', h:'できた 表を コピー'}, {n:8, t:'Excel に 貼る', h:'Excel に 貼る', out:1}
+];
+function skCount(cls){
+  var o = {n:0, fix:0, text:0, memo:0, furi:0, rest:[]};
+  skKids(cls).forEach(function(c){ var r = skRow(c.id), e = shokenEvidence(c.id); o.n++; if(r.fix) o.fix++; if(r.text.trim()) o.text++; if(r.memo) o.memo++; if(skFuri(c.id)) o.furi++; if(!r.fix && !r.text.trim() && (e.n || e.hm.length || e.furi || r.memo)) o.rest.push(c.id); });
+  return o;
+}
+/* どこまで すんだか（書いた ものから 決める。開き直しても つづきから 始められる） */
+function skDone(cls, k){ var a = k.n && k.fix === k.n ? 6 : k.text ? 5 : 0; return Math.max(a, (ui.skMax || {})[cls] || 0); }
+function skGo(n){ var c = skCls(); ui.skMax = ui.skMax || {}; ui.skMax[c] = Math.max(ui.skMax[c] || 0, n - 1); ui.skStep = n; ui.skEv = null; skFlush(); render(); window.scrollTo(0, 0); }
+function skMapHTML(cur, done, k){
+  var X = function(i){ return (i + .5) * 12.5; }, Y = function(m){ return m.out ? 120 : 44; }, h = '';
+  for(var i = 0; i < 7; i++) h += '<line x1="' + X(i) + '%" y1="' + Y(SK_MAP[i]) + '" x2="' + X(i + 1) + '%" y2="' + Y(SK_MAP[i + 1]) + '" class="' + (i + 1 <= done ? 'did' : '') + '"/>';
+  var sub = {1:k.furi ? k.furi + '人' : '', 2:k.memo ? k.memo + '人' : '', 6:k.text || k.fix ? k.fix + '／' + k.n : ''};
+  return '<nav class="skmap" aria-label="作業の 全体図"><div class="sklane"><span style="top:32px">といボード</span><span style="top:108px">ほかの 画面</span></div><div class="skline"><svg width="100%" height="160" aria-hidden="true">' + h + '</svg>'
+    + SK_MAP.map(function(m, i){ var st = m.n === cur ? 'now' : m.n <= done ? 'did' : ''; return '<button class="skn ' + st + (m.out ? ' out' : '') + '" style="left:' + X(i) + '%" data-act="skstep" data-n="' + m.n + '"' + (st === 'now' ? ' aria-current="step"' : '') + ' aria-label="' + m.n + ' ' + m.t + (st === 'did' ? '（すんだ）' : st === 'now' ? '（いま）' : '') + '"><i>' + (st === 'did' ? '✓' : m.n) + '</i><b>' + m.t + '</b>' + (sub[m.n] ? '<small>' + sub[m.n] + '</small>' : '') + '</button>'; }).join('') + '</div></nav>';
+}
+function skHow(a){ return '<ol class="skhow">' + a.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ol>'; }
+function skNext(n, t, sub){ return '<div class="row skend">' + (sub || '') + '<button class="btn primary bigbtn" data-act="skstep" data-n="' + n + '">' + t + '</button></div>'; }
 function viewShoken(){
-  var cs = classes(), cls = skCls(), kids = skKids(cls), h = '<div class="teacher shoken">';
-  if(SK.rows === null){
+  var h = '<div class="teacher shoken">';
+  if(teacherRO()) return h + '<h2>所見の 下書き</h2><p>この タブは、登録した 先生だけが 使えます（児童の 名前と 所見が 出るため）。</p><p><b>使いたい 時は：</b>学年の 担当の 先生に「といボードの『先生』シートに、わたしの メールを 足して ください」と 伝えて ください。登録から 10分ほどで 使えます。</p></div>';
+  if(!ui.skOpen) return h + '<h2>所見の 下書き</h2><p class="warn">児童の 名前と 所見が 出ます。電子黒板に 映して いませんか？</p><div class="row"><button class="btn primary bigbtn" data-act="skopen">映して いない（ひらく）</button><button class="btn bigbtn" data-act="ttab" data-k="mode">もどる</button></div></div>';
+  if(SK.rows === null || !ui.kigou){
     if(SK.fail) return h + '<p class="warn">所見の 記録を 読めませんでした。</p><button class="btn primary" data-act="skreload">もう一度 読む</button></div>';
     skLoad();
-    if(SK.rows === null) return h + '<p>よみこみ中<span class="ldots" aria-hidden="true"></span></p></div>';
+    return h + '<p>よみこみ中<span class="ldots" aria-hidden="true"></span></p></div>';
   }
-  var fixN = kids.filter(function(c){ return skRow(c.id).fix; }).length, step = ui.skStep || 1;
+  var cs = classes(), cls = skCls(), kids = skKids(cls), k = skCount(cls), done = skDone(cls, k);
+  var step = ui.skStep || (done >= 6 ? 7 : done >= 5 ? 6 : 1), M = SK_MAP[step - 1];
   h += '<div class="sktop"><select class="ssel" data-chg="skcls" aria-label="組">' + cs.map(function(c){ return '<option value="' + c + '"' + (c === cls ? ' selected' : '') + '>' + c + '組</option>'; }).join('') + '</select>'
-    + '<div class="seg skstep" role="tablist">' + ['① 一言を 足す', '② Gemini に わたす', '③ 確かめる', '④ 表に する'].map(function(t, i){ return '<button role="tab" aria-selected="' + (step === i + 1) + '" class="' + (step === i + 1 ? 'on' : '') + '" data-act="skstep" data-n="' + (i + 1) + '">' + t + '</button>'; }).join('') + '</div>'
-    + '<span class="skfix">確定 ' + fixN + '／' + kids.length + '人</span><span class="sstat" id="sk-stat" aria-live="polite">' + skStatHTML() + '</span></div>';
-  if(!kids.length) return h + '<p>この 組の 名簿が ありません</p></div>';
-  if(step === 1){
-    h += '<p class="hint">ボードに のこらない 姿（聞き取り・壁新聞・発表の ようすなど）が あれば、短く 書きます。書かなくても 進めます。</p><div class="sklist">' + kids.map(function(c, i){
-      return '<div class="skrow">' + skWho(c) + skEv(c) + '<input class="skin skfld" id="skm-' + i + '" data-skf="memo" data-id="' + esc(c.id) + '" maxlength="100" value="' + esc(skRow(c.id).memo) + '" aria-label="' + c.no + 'ばんの 一言" placeholder="一言（なくても よい）"></div>' + (ui.skEv === c.id ? '<div class="skevx">' + skEvHTML(c.id) + '</div>' : '');
-    }).join('') + '</div><div class="row skend"><button class="btn primary bigbtn" data-act="skstep" data-n="2">つぎへ：Gemini に わたす</button></div>';
-  }
+    + '<span class="hint">書いた ことは 自動で 保存されます。児童には 見えません。</span><span class="sstat" id="sk-stat" aria-live="polite">' + skStatHTML() + '</span></div>';
+  if(!kids.length) return h + '<p>この 組の 名簿が ありません。「名簿」シートを 確かめて ください。</p></div>';
+  h += skMapHTML(step, done, k) + '<h2 class="sknow"><i>' + step + '</i>' + M.h + (step === 6 ? '<span>あと ' + (k.n - k.fix) + '人</span>' : '') + '</h2>';
+  if(step === 1) h += skFuriHTML(cls, kids, k);
   if(step === 2){
-    if(!ui.kigou) h += '<p>学級の 記録を 1つの 文章に まとめます。名前は 記号に 置き換えます。</p><button class="btn primary bigbtn" data-act="skprep">Gemini 用の 文章を つくる</button>';
-    else {
-      var ex = shokenExport(cls, ui.kigou);
-      h += '<section class="tcard"><h3>1. 確かめて コピーし、Gemini に 貼る</h3>'
-        + (ex.noNames ? '<p class="warn">⚠ 名簿に 名前の 列が ないため、文の 中の 名前を 置き換えられません。友だちの 名前が 書かれて いないか、目で 確かめて ください。</p>' : '')
-        + (ex.skipped.length ? '<p class="warn">⚠ 1文字の 名前（' + ex.skipped.map(esc).join('・') + '）は 一般の 言葉と 区別できないため、置き換えて いない 所が あります。確かめて ください。</p>' : '')
-        + '<p class="hint">' + ex.n + '人分。文の 中の 名前を ' + ex.marks + 'か所 置き換えました。組・番号・メールは 入りません。' + (ex.skip.length ? '記録も 一言も ない ' + ex.skip.length + '人（' + ex.skip.map(function(id){ return child(id).no; }).join('・') + 'ばん）は 入れて いません。' : '') + '</p>'
-        + '<textarea id="sk-out" class="skout" readonly aria-label="Gemini 用の 文章">' + esc(ex.text) + '</textarea><div class="row"><button class="btn primary" data-act="skgem">確かめたので コピー</button></div></section>'
-        + '<section class="tcard"><h3>2. Gemini の 返答を 貼る</h3><textarea id="sk-in" class="skout" aria-label="Gemini の 返答" placeholder="返答を ぜんぶ ここに 貼る">' + esc(ui.skIn || '') + '</textarea>'
-        + (ui.skErr ? '<p class="warn">' + esc(ui.skErr) + '</p>' : '') + '<div class="row"><button class="btn primary" data-act="skimp">取り込んで 確かめる</button><span class="hint">確定した 人の 文は 上書き しません</span></div></section>';
-    }
+    h += '<p class="hint">聞き取り・壁新聞・発表の ようすなど、ボードに のこらない 姿が あれば 短く 書きます。書かなくても 進めます。</p><div class="sklist">' + kids.map(function(c, i){
+      return '<div class="skrow">' + skWho(c) + skEv(c) + '<input class="skin skfld" id="skm-' + i + '" data-skf="memo" data-id="' + esc(c.id) + '" maxlength="100" value="' + esc(skRow(c.id).memo) + '" aria-label="' + c.no + 'ばんの 一言" placeholder="一言（なくても よい）"></div>' + (ui.skEv === c.id ? '<div class="skevx">' + skEvHTML(c.id) + '</div>' : '');
+    }).join('') + '</div>' + skNext(3, 'つぎへ');
   }
   if(step === 3){
+    var rest = (ui.skScope || (k.text || k.fix ? 'rest' : 'all')) === 'rest', ex = shokenExport(cls, ui.kigou, rest ? k.rest : null);
+    if(k.text || k.fix) h += '<div class="seg skstep" style="margin:4px 0 8px"><button class="' + (rest ? 'on' : '') + '" data-act="skscope" data-k="rest">まだ 文が ない ' + k.rest.length + '人</button><button class="' + (rest ? '' : 'on') + '" data-act="skscope" data-k="all">全員</button></div>';
+    if(!ex.n) h += '<p>わたす 記録が ある 人は いません。' + (rest ? '全員 文が 入って います。' : '「一言を 足す」に 書くと、わたせるように なります。') + '</p>';
+    else h += (ex.noNames ? '<p class="warn">⚠ 名簿に 名前の 列が ないため、文の 中の 名前を 記号に できません。下の 文章に 友だちの 名前が あったら、消してから わたして ください。</p>' : '')
+      + (ex.skipped.length ? '<p class="warn">⚠ 1文字の 名前（' + ex.skipped.map(esc).join('・') + '）は、一般の 言葉と 区別できないため そのままの 所が あります。下の 文章で 確かめて ください。</p>' : '')
+      + '<p class="hint">' + ex.n + '人分。文の 中の 名前を ' + ex.marks + 'か所 記号に しました。組・番号・メールは 入りません。' + (ex.skip.length ? '記録も 一言も ない ' + ex.skip.length + '人（' + ex.skip.map(function(id){ return child(id).no; }).join('・') + 'ばん）は 入れて いません。「一言を 足す」に 書くと 入ります。' : '') + '</p>'
+      + '<textarea id="sk-out" class="skout" readonly aria-label="Gemini に わたす 文章">' + esc(ex.text) + '</textarea><p class="hint">「# 児童の記録」から 下に、名前が のこって いないか 見て ください。</p><div class="row skend"><button class="btn primary bigbtn" data-act="skgem">確かめたので コピー</button></div>';
+  }
+  if(step === 4) h += skHow(['<a class="btn primary" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini を ひらく ↗</a>　学校の アカウントで 開いて いるか 確かめる', '入力する 所を 押して、<kbd>Ctrl</kbd>＋<kbd>V</kbd> で 貼り、送る（何も 出ない 時は、下の「コピーを やり直す」）', '全員分 出おわるまで 待つ', '返答の 下の「コピー」の しるしを 押す', 'この 画面に もどって「つぎへ」'])
+      + (TRIAL ? '<p class="hint">体験では Gemini は 使いません。そのまま「つぎへ」を 押して ください。</p>' : '')
+      + skNext(5, '返答を コピーした → つぎへ', '<button class="btn bigbtn" data-act="skstep" data-n="3">コピーを やり直す</button>');
+  if(step === 5){
+    h += '<textarea id="sk-in" class="skout" aria-label="Gemini の 返答" placeholder="ここを 押して Ctrl＋V">' + esc(ui.skIn || '') + '</textarea>'
+      + (TRIAL ? '<button class="btn" data-act="sksample">見本の 返答を 入れる（体験だけ）</button>' : '')
+      + (ui.skErr ? '<div class="warn"><p>' + esc(ui.skErr.t) + '</p>' + (ui.skErr.cls ? '<button class="btn primary" data-act="skother" data-c="' + esc(ui.skErr.cls) + '">' + esc(ui.skErr.cls) + '組に 切りかえて 取り込む</button>' : '<button class="btn" data-act="skretry">「形を そろえて」と たのむ 文を コピー</button>') + '</div>' : '')
+      + '<p class="hint">確定した 人と、先生が 手で 直した 文は、上書き しません。</p><div class="row skend"><button class="btn primary bigbtn" data-act="skimp">取り込む</button></div>';
+  }
+  if(step === 6){
     var f = ui.skF || 'todo', list = kids.filter(function(c){ return f === 'done' ? skRow(c.id).fix : !skRow(c.id).fix; }), I = SK.imp && SK.imp.cls === cls ? SK.imp : null;
     var badN = list.filter(function(c){ return skFlags(c.id).some(function(x){ return x[0] === 'bad'; }); }).length;
-    if(I) h += '<p class="hint">' + I.n + '人分を 取り込みました。' + (I.kept ? '確定ずみの ' + I.kept + '人は そのままです。' : '') + (I.bad ? '読めない 行が ' + I.bad + 'つ ありました。' : '') + (I.unknown ? 'この 組に ない 記号が ' + I.unknown + 'つ ありました。' : '') + '</p>';
-    if(badN) h += '<p class="skf bad">✕ 赤い 印の ある 人：' + badN + '人（記録に ない 引用・名前など）</p>';
-    h += '<div class="seg skstep" style="margin:4px 0 8px"><button class="' + (f === 'todo' ? 'on' : '') + '" data-act="skf" data-k="todo">まだ ' + (kids.length - fixN) + '</button><button class="' + (f === 'done' ? 'on' : '') + '" data-act="skf" data-k="done">確定した ' + fixN + '</button></div>';
+    if(I) h += '<p class="hint">' + I.n + '人分を 取り込みました。' + (I.kept ? '確定した ' + I.kept + '人は そのままです。' : '') + (I.hand ? '手で 直した ' + I.hand + '人は、新しい 案を 下に ならべました。' : '') + (I.bad ? '読めない 行が ' + I.bad + 'つ ありました。' : '') + (I.unknown ? 'この 組に ない 記号が ' + I.unknown + 'つ ありました。' : '') + '</p>';
+    if(k.rest.length && (k.text || k.fix)) h += '<div class="warn"><p>まだ 文が ない 人が ' + k.rest.length + '人 います（' + k.rest.map(function(id){ return child(id).no; }).join('・') + 'ばん）。</p><button class="btn" data-act="skrest">その人だけ Gemini に わたす</button></div>';
+    if(badN) h += '<p class="skf bad">✕ 赤い 印の ある 人が ' + badN + '人 います。「記録」を 見て、本当の ことか 確かめて ください。</p>';
+    h += '<div class="seg skstep" style="margin:4px 0 8px"><button class="' + (f === 'todo' ? 'on' : '') + '" data-act="skf" data-k="todo">まだ ' + (k.n - k.fix) + '</button><button class="' + (f === 'done' ? 'on' : '') + '" data-act="skf" data-k="done">確定した ' + k.fix + '</button></div>';
     h += '<div class="sklist">' + list.map(function(c){
-      var r = skRow(c.id), i = kids.indexOf(c), q = SK.q[c.id], bad = skFlags(c.id).some(function(x){ return x[0] === 'bad'; }), id = esc(c.id);
+      var r = skRow(c.id), i = kids.indexOf(c), bad = skFlags(c.id).some(function(x){ return x[0] === 'bad'; }), id = esc(c.id), alt = SK.alt[c.id];
       return '<div class="skcard" data-kid="' + id + '"><div class="skrow">' + skWho(c) + skEv(c)
         + '<select class="ssel skkan" data-chg="skkan:' + id + '" aria-label="' + c.no + 'ばんの 観点"' + (r.fix ? ' disabled' : '') + '><option value="0">観点を えらぶ</option>' + SK_KAN.map(function(K){ return '<option value="' + K.n + '"' + (r.kan === K.n ? ' selected' : '') + '>' + K.n + ' ' + K.s + '</option>'; }).join('') + '</select>'
         + (r.fix ? '<button class="btn skok" data-act="skunfix" data-id="' + id + '">なおす</button>'
           : confirmBtn('skfix:' + c.id, bad ? 'skfixbad' : 'skfix', 'data-id="' + id + '"', '確定', 'それでも 確定', '', 'skok')) + '</div>'
         + (ui.skEv === c.id ? '<div class="skevx">' + skEvHTML(c.id) + '</div>' : '')
-        + (I && !r.fix && I.see[c.id] ? '<p class="skf warn">△ 観察が 必要：' + esc(I.see[c.id]) + '</p>' : I && !r.fix && !I.got[c.id] && !r.text ? '<p class="skf warn">△ 返答に ありません</p>' : '')
-        + (q && q.q ? '<p class="hint skq">根拠：' + esc(q.q) + '</p>' : '')
+        + (I && !r.fix && I.see[c.id] ? '<p class="skf warn">△ 記録だけでは 書けません：' + esc(I.see[c.id]) + '</p>' : '')
+        + (r.quote ? '<p class="hint skq">根拠：' + esc(restoreNames(r.quote, ui.kigou)) + '</p>' : '')
         + '<textarea class="sktx skfld" id="skt-' + i + '" data-skf="text" data-id="' + id + '" maxlength="400" aria-label="' + c.no + 'ばんの 所見"' + (r.fix ? ' readonly' : '') + ' placeholder="「' + SK_UNIT + '」では、">' + esc(r.text) + '</textarea>'
-        + '<div class="skfoot"><div data-skflag="' + id + '">' + skFlagHTML(c.id) + '</div><span class="hint" data-skn="' + id + '">' + r.text.length + '字</span></div></div>';
-    }).join('') + (list.length ? '' : '<p>' + (f === 'done' ? 'まだ 確定した 人は いません' : '全員 確定しました') + '</p>') + '</div><div class="row skend"><button class="btn primary bigbtn" data-act="skstep" data-n="4">つぎへ：表に する</button></div>';
+        + '<div class="skfoot"><div data-skflag="' + id + '">' + skFlagHTML(c.id) + '</div><span class="hint" data-skn="' + id + '">' + r.text.length + '字</span></div>'
+        + (alt && !r.fix ? '<div class="skevx"><p><b>新しい 案</b>（観点' + alt.kan + '）</p><p>' + esc(alt.text) + '</p><button class="btn" data-act="skalt" data-id="' + id + '">この案に かえる</button></div>' : '') + '</div>';
+    }).join('') + (list.length ? '' : '<p>' + (f === 'done' ? 'まだ 確定した 人は いません。' : '全員 確定しました。') + '</p>') + '</div>' + skNext(7, k.fix < k.n ? 'とちゅうだが、表を 見る' : 'つぎへ');
   }
-  if(step === 4){
-    var rows = skTable(cls);
-    h += (fixN < kids.length ? '<p class="warn">まだ 確定して いない ' + (kids.length - fixN) + '人は、行だけ あけて 空欄に して います。</p>' : '')
-      + '<div class="row"><button class="btn primary bigbtn" data-act="sktsv">表を コピー</button><button class="btn bigbtn" data-act="sktsv1">所見の 列だけ コピー</button></div><p class="hint">Excel や スプレッドシートの セルを 1つ えらんで 貼ると、1人 1行に 入ります。番号の 順です。</p>'
-      + '<div class="sktw"><table class="sktable"><thead><tr>' + SK_HEAD.map(function(t){ return '<th>' + t + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function(r){ return '<tr>' + r.map(function(v){ return '<td>' + esc(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+  if(step === 7){
+    h += (k.fix < k.n ? '<p class="warn">まだ 確定して いない ' + (k.n - k.fix) + '人は、行だけ あけて 空欄に して います。</p>' : '')
+      + '<div class="row"><button class="btn primary bigbtn" data-act="sktsv">表を コピー</button><button class="btn bigbtn" data-act="sktsv1">所見の 列だけ コピー</button></div><p class="hint">いつもの Excel に 所見の 欄が ある 時は「所見の 列だけ」。番号の 順に、1人 1行です。</p>'
+      + '<div class="sktw"><table class="sktable"><thead><tr>' + SK_HEAD.map(function(t){ return '<th>' + t + '</th>'; }).join('') + '</tr></thead><tbody>' + skTable(cls).map(function(r){ return '<tr>' + r.map(function(v){ return '<td>' + esc(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+  }
+  if(step === 8){
+    var A0 = kids[0], Z0 = kids[kids.length - 1], nm = function(c){ return c.no + 'ばん ' + esc(c.name || ''); }, one = ui.skCopied === 'one';
+    h += skHow(['いつもの Excel か スプレッドシートを ひらく', one ? '<b>' + nm(A0) + '</b>の 所見の セルを 1つ 押す' : '何も 書いて いない シートの、いちばん 左上の セルを 1つ 押す', '<kbd>Ctrl</kbd>＋<kbd>V</kbd> で 貼る',
+      '最後の 行が <b>' + nm(Z0) + '</b>か 見る（' + kids.length + '人' + (one ? '。番号が とんで いる 名簿では ずれるので 注意' : '') + '）'])
+      + '<div class="row skend"><button class="btn bigbtn" data-act="skstep" data-n="7">コピーを やり直す</button></div>';
   }
   return h + '</div>';
 }
+/* ===== ふりかえりアンケート（児童が 8つの 姿から 1つ えらぶ） =====
+   先生が 組ごとに ひらく。見られるのは 本人と 登録した 先生だけ。えらんだ 姿は 所見の 観点の 第一候補（決めるのは 先生） */
+var FURI_HOW = ['本', 'インターネット', '人に 聞いた', '見に 行った'];
+var FURI_Q = [
+  {f:'why', no:'⑵', must:true, t:'それは、どんな ことを した 時に そう 思った？'},
+  {f:'learn', no:'⑶', how:true, t:'どうやって しらべた ことが、いちばん 役に 立った？ それで 何が 分かった？'},
+  {f:'craft', no:'⑷', t:'見る人に つたわるように、どんな くふうを した？（書き方・絵・写真・話し方など）'},
+  {f:'after', no:'⑸', t:'西宮について 考えが かわった ことや、これから したい ことは ある？'}
+];
+var FURI_NOTE = '先生が、みんなの よさを 書く 時の さんこうに します。友だちには 見えません。';
+var FU = {id:null, d:null, info:null, busy:false, err:'', sent:false, loading:false};
+function furiOn(cls){ return ((S.modes || {})[cls] || {}).furi === 'on'; }
+function skFuri(id){ return SK.furi && SK.furi[id]; }
+function furiBlank(){ return {kan:0, why:'', how:[], learn:'', craft:'', after:''}; }
+function furiKey(){ return 'toiboard.furi.' + (Platform.demo ? (TRIAL ? 'trial.' : 'demo.') : '') + me; }
+function furiDraft(v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem(furiKey()) || 'null'); if(v) localStorage.setItem(furiKey(), JSON.stringify(v)); else localStorage.removeItem(furiKey()); }catch(e){} return null; }
+function furiOpen(){
+  FU = {id:me, d:null, info:null, busy:false, err:'', sent:false, loading:true}; ui.furi = true; ui.sheet = null; render(); window.scrollTo(0, 0);
+  Platform.furiGet(function(r){ FU.loading = false; if(!r){ FU.err = 'つながりませんでした。もう一度 ひらいて ください。'; render(); return; } FU.info = r; FU.sent = !!r.mine; FU.d = Object.assign(furiBlank(), furiDraft() || r.mine || {}); render(); });
+}
+function furiFields(d, ro){
+  var g = '', left = SK_KAN.map(function(K){ var hd = K.g !== g ? '<p class="fug">' + K.g + '</p>' : ''; g = K.g; return hd + '<button class="fuo' + (d.kan === K.n ? ' on' : '') + '" role="radio" aria-checked="' + (d.kan === K.n) + '" data-act="furi-kan" data-n="' + K.n + '"' + (ro ? ' disabled' : '') + '><i>' + (d.kan === K.n ? '✓' : K.n) + '</i>' + K.k + '</button>'; }).join('');
+  return '<div class="fucols"><section><h3>⑴ みやはくの 学習で、じぶんに いちばん 合うものは どれ？（1つ）</h3><div role="radiogroup" aria-label="いちばん 合うもの">' + left + '</div></section><section>' + FURI_Q.map(function(q, i){
+    return (i === 1 ? '<p class="fug">ここから 下は、書ける ところだけで いいよ</p>' : '') + '<label class="fuq" for="fu-' + q.f + '">' + q.no + ' ' + q.t + '</label>'
+      + (q.how ? '<div class="fuhow">' + FURI_HOW.map(function(t, j){ var on = d.how.indexOf(j) >= 0; return '<button class="btn' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-act="furi-how" data-n="' + j + '"' + (ro ? ' disabled' : '') + '>' + (on ? '✓ ' : '') + t + '</button>'; }).join('') + '</div>' : '')
+      + '<textarea class="futx skfld" id="fu-' + q.f + '" data-fu="' + q.f + '" maxlength="200"' + (ro ? ' readonly' : '') + '>' + esc(d[q.f] || '') + '</textarea>';
+  }).join('') + '</section></div>';
+}
+function viewFuri(){
+  var h = '<div class="furi"><div class="fuhead"><h1>ふりかえり</h1><button class="btn" data-act="furi-close">ボードに もどる</button></div><p class="hint">' + FURI_NOTE + '</p>';
+  if(FU.loading) return h + '<p>よみこみ中<span class="ldots" aria-hidden="true"></span></p></div>';
+  if(!FU.d) return h + '<p class="warn">' + esc(FU.err) + '</p><button class="btn primary" data-act="furi-open">もう一度 ひらく</button></div>';
+  var N = FU.info || {}, ul = function(t, a){ return a && a.length ? '<p><b>' + t + '</b></p><ul>' + a.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : ''; };
+  var mem = ul('本命', N.hm) + ul('じぶんが 書いた 付箋', N.notes);
+  h += (mem ? '<details class="fumem"' + (ui.fuMem === false ? '' : ' open') + '><summary>じぶんの 付箋を 見て 思い出そう</summary>' + mem + '</details>' : '') + furiFields(FU.d);
+  return h + (FU.err ? '<p class="warn">' + esc(FU.err) + '</p>' : '') + '<div class="row skend">' + (FU.sent ? '<span class="fuok">✓ 出しました（なおして もう一度 出せます）</span>' : '') + '<button class="btn primary bigbtn" data-act="furi-send"' + (FU.busy ? ' disabled' : '') + '>' + (FU.busy ? '送って います<span class="ldots" aria-hidden="true"></span>' : FU.sent ? 'もう一度 出す' : '出す') + '</button></div></div>';
+}
+/* 出す：混んで いる 時は 間を おいて 3回まで やり直す。書いた ものは 出せるまで 端末に のこる */
+function furiSend(){
+  var d = FU.d, F = FU; if(!d.kan || !d.why.trim()){ FU.err = !d.kan ? '⑴で 1つ えらんで ください。' : '⑵を 書いて ください。'; render(); var el = $id('fu-why'); if(d.kan && el) el.focus(); return; }
+  FU.busy = true; FU.err = ''; render(); var n = 0;
+  (function go(){ Platform.furiPut(Object.assign({id:F.id}, d), function(r){
+    if(!r && ++n < 3){ setTimeout(go, 1000 + Math.random() * 3000); return; }
+    F.busy = false;
+    if(r && r.ok){ F.sent = true; furiDraft(null); toast('出しました'); }
+    else F.err = r && r.why === 'closed' ? '先生が アンケートを とじました。書いた ものは この パソコンに のこって います。先生に 伝えて ください。' : 'まだ 出せて いません。もう一度「出す」を 押して ください。';
+    render();
+  }); })();
+}
+/* 先生：出した 人・まだの 人・紙で 書いた 人の 入力 */
+function skFuriHTML(cls, kids, k){
+  var on = furiOn(cls), h = '<div class="tcard">' + swRow('furi', 'アンケートを ひらく', on, 'data-act="furion" data-c="' + esc(cls) + '" data-v="' + (on ? 'off' : 'on') + '"', '入の 間、' + esc(cls) + '組の 児童の 画面に「ふりかえりを 書く」が 出ます。壁新聞や 発表が 終わってから ひらくと、⑷・⑸も 書けます。切に しても 書いた ものは のこります')
+    + '<div class="srow"><span class="slab">出した 人</span><b class="bignum">' + k.furi + '／' + k.n + '人</b><button class="btn" data-act="skreload">数え直す</button><button class="btn" data-act="furi-print">印刷用（白紙・B4）</button></div></div>'
+    + '<p class="hint">使わない 時は、そのまま「つぎへ」。紙で 書いた 子の 分は、先生が ここに 入れられます。</p><div class="sklist">';
+  h += kids.map(function(c){
+    var r = skFuri(c.id), K = r && skKan(r.kan), op = ui.fuKid === c.id;
+    return '<div class="skrow">' + skWho(c) + '<span class="fust">' + (r ? '✓ ' + (r.by === '先生' ? '紙' : '出した') : 'まだ') + '</span><span class="fuk">' + (K ? K.n + ' ' + K.k : '') + '</span><button class="btn skok" data-act="furi-kid" data-id="' + esc(c.id) + '" aria-expanded="' + op + '">' + (op ? 'とじる' : r ? '見る' : '紙を 入れる') + '</button></div>'
+      + (op ? '<div class="skevx furi">' + furiFields(FU.d, r && r.by !== '先生') + (FU.err ? '<p class="warn">' + esc(FU.err) + '</p>' : '') + (r && r.by !== '先生' ? '' : '<div class="row skend"><button class="btn primary" data-act="furi-kidsave">この 内容で 入れる</button></div>') + '</div>' : '');
+  }).join('');
+  return h + '</div>' + skNext(2, 'つぎへ');
+}
+/* 印刷用（白紙）。みやはくの ワークシートと 同じ B4横・左右2列 */
+function furiPrintOn(){
+  var ln = function(n){ var s = ''; for(var i = 0; i < n; i++) s += '<div class="pl"></div>'; return s; }, g = '';
+  var d = document.getElementById('print') || document.body.appendChild(Object.assign(document.createElement('div'), {id:'print'}));
+  d.innerHTML = '<style>@page{size:364mm 257mm;margin:10mm}</style><div class="ph"><b>みやはく　ふりかえり</b><span>3年　　　組　　　番　名前　　　　　　　　　　　　　</span></div><p class="pn">' + FURI_NOTE + '</p><div class="pc"><section><div class="pb"><b>⑴ みやはくの 学習で、じぶんに いちばん 合うものは どれ？<br>　 1つだけ えらんで、番号に ○を しよう。</b>'
+    + SK_KAN.map(function(K){ var hd = K.g !== g ? '<p class="pg">【' + K.g + '】</p>' : ''; g = K.g; return hd + '<p class="po"><i>' + K.n + '</i>' + K.k + '</p>'; }).join('') + '</div><div class="pb"><b>⑵ ' + FURI_Q[0].t + '</b>' + ln(4) + '</div></section><section><p class="pn">ここから 下は、書ける ところだけで いいよ。</p>'
+    + FURI_Q.slice(1).map(function(q){ return '<div class="pb"><b>' + q.no + ' ' + q.t + '</b>' + (q.how ? '<p class="pg">（ ' + FURI_HOW.join(' ・ ') + ' ）←○で かこむ</p>' : '') + ln(q.how ? 3 : 4) + '</div>'; }).join('') + '</section></div>';
+  document.body.classList.add('printing'); document.documentElement.style.zoom = 1;
+}
+function furiPrintOff(){ document.body.classList.remove('printing'); document.documentElement.style.zoom = Z; var d = document.getElementById('print'); if(d) d.innerHTML = ''; }
+window.addEventListener('afterprint', furiPrintOff);
 /* 回ごとの シールの まとめ（例：第1回 星2 流れ星1 ／ 第2回 …） */
 function roundSummary(n){
   var by = {};
@@ -1756,15 +1930,15 @@ function viewTally(){
 var TTABS = [{k:'mode', label:'授業の 設定'}, {k:'board', label:'班の ボード'}, {k:'list', label:'意見の 一覧'}, {k:'tally', label:'シールの 集計'}, {k:'shoken', label:'所見'}, {k:'more', label:'書き出し・体験'}];
 function viewTeacher(){
   var tab = ui.ttab || 'mode', cs = classes(), tm = S.modes[ui.tCls] || blankModes();
-  var h = '<div class="teacher"><div class="ttabs" role="tablist">' + TTABS.filter(function(t){ return !(t.k === 'shoken' && teacherRO()); }).map(function(t){ return '<button role="tab" aria-selected="' + (tab === t.k) + '" class="ttab' + (tab === t.k ? ' on' : '') + '" data-act="ttab" data-k="' + t.k + '">' + t.label + '</button>'; }).join('') + '</div>';
+  var h = '<div class="teacher"><div class="ttabs" role="tablist">' + TTABS.map(function(t){ return '<button role="tab" aria-selected="' + (tab === t.k) + '" class="ttab' + (tab === t.k ? ' on' : '') + '" data-act="ttab" data-k="' + t.k + '">' + t.label + '</button>'; }).join('') + '</div>';
   if(teacherRO()) h += '<div class="viewing rob">👀 見るだけの 画面です。設定や 付箋を 変えるには、スプレッドシートの「先生」シートに この メールを 登録して もらってください。</div>';
   if(ui.modeNote && !Platform.demo) h += '<div class="viewing">' + ui.modeNote + '組の 児童の 画面に 10秒ほどで 届きます（ページの 更新は いりません）。</div>';
   if(tab === 'tally') return h + '</div>' + viewTally();
-  if(tab === 'shoken' && !teacherRO()) return h + '</div>' + viewShoken();
+  if(tab === 'shoken') return h + '</div>' + viewShoken();
   if(tab === 'mode'){
     /* 設定は 組ごと。組の ボタンに その組で 入って いる ものを 小さく 出す（ほかの 組に 切り替えなくても 見える） */
     var sum = function(c){ var m = S.modes[c] || blankModes(), o = [];
-      if(modeOn(m.view)) o.push('閲覧'); if(modeOn(m.propose)) o.push('提案'); if(m.research === 'on') o.push('調べ'); if(m.orgMode === 'off') o.push('整理なし'); if(modeOn(m.starOut)) o.push('見合い会');
+      if(modeOn(m.view)) o.push('閲覧'); if(modeOn(m.propose)) o.push('提案'); if(m.research === 'on') o.push('調べ'); if(m.orgMode === 'off') o.push('整理なし'); if(modeOn(m.starOut)) o.push('見合い会'); if(m.furi === 'on') o.push('アンケート');
       return o.length ? o.join('・') : 'ぜんぶ 切'; };
     h += '<div class="ctabs">' + cs.map(function(c){ return '<button class="btn cbtn2' + (ui.tCls === c ? ' on' : '') + '" data-act="tcls" data-c="' + c + '"><b>' + c + '組</b><small>' + sum(c) + '</small></button>'; }).join('') + '<span class="hint">ここで えらんだ 組（' + ui.tCls + '組）の 設定だけが 変わります。ほかの 組は そのまま</span></div>';
     /* 見合い会の 間は「進行役の 画面」だけを 出す（上から 順に 押せば よく、スクロールしない）。ほかの 設定は「くわしい 設定」 */
@@ -1788,6 +1962,8 @@ function viewTeacher(){
       + '<div class="srow"><span class="slab">いまの 回</span><b class="bignum">第' + rd + '回</b>' + confirmBtn('round', 'round-next', '', '第' + (rd + 1) + '回に すすめる', 'もう一度 押すと 第' + (rd + 1) + '回に なります', '前の 回には もどせません。持ち分と 見てほしい付箋が 新しく なります（前の 回の シールの 数は 一覧に のこります）', '') + '</div>';
     var noShow = SPOTS.filter(function(sp){ return sp.cls === ui.tCls && !S.items.some(function(x){ return x.team === sp.team && x.kind === 'note' && x.face === 'front' && shownNow(x); }); });
     if(noShow.length) h += '<p class="warn">⚠ 第' + rd + '回の 見てほしい付箋が まだ ない 班：' + noShow.map(function(sp){ return sp.no + 'はん'; }).join('・') + '</p>';
+    h += '</section><section class="tcard"><h3>ふりかえり</h3>' + swRow('furi', 'アンケートを ひらく', tm.furi === 'on', 'data-act="furion" data-c="' + ui.tCls + '" data-v="' + (tm.furi === 'on' ? 'off' : 'on') + '"', '入の 間、児童の 画面に「ふりかえりを 書く」が 出る。8つの 姿から 1つ えらび、わけを 書く。友だちには 見えない。出した 人は「所見」タブで 確かめる')
+      + '<div class="srow"><span class="slab">紙で 書かせる 時</span><button class="btn" data-act="furi-print">印刷用（白紙・B4）</button></div>';
     if(phF !== 'off') h += '<p class="hint">見合い会の 進行中です。「◀ 見合い会の 進行に もどる」で 進行の 画面へ。</p>';
     h += '</section>';
     return h + '</div>';
@@ -1850,10 +2026,11 @@ function viewTeacher(){
   if(Platform.demo) h += '<h2>見本のデータ</h2><div class="row"><button class="btn" data-act="seed">見本の 付箋を 入れる</button>' + confirmBtn('wipe', 'wipe', '', '全部 消す', 'もう一度 押すと 全部 消えます', 'この 端末の 見本の データが 全部 消え、もどせません') + '</div>';
   return h + '</div>';
 }
+/* GAS の 画面は 枠（iframe）の 中で、clipboard API が 止められる ことが ある。押した その場で 終わる execCommand を 先に 使う */
 function copyText(t){
-  function fallback(){ var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(e){} ta.remove(); }
-  try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).catch(fallback); return; } }catch(e){}
-  fallback();
+  var ta = document.createElement('textarea'), done = false; ta.value = t; ta.style.cssText = 'position:fixed;left:0;top:0;opacity:0'; document.body.appendChild(ta); ta.focus(); ta.select();
+  try{ done = document.execCommand('copy'); }catch(e){} ta.remove(); if(done) return;
+  try{ navigator.clipboard.writeText(t).catch(function(){ toast('コピー できませんでした。文章を えらんで Ctrl＋C を 押して ください'); }); }catch(e){}
 }
 
 /* ===== ドラッグ ===== */
@@ -2176,7 +2353,7 @@ document.addEventListener('click', function(e){
   }
   if(act === 'tedit'){ ui.tEdit = !ui.tEdit; ui.tool = null; ui.arrowFrom = null; render(); return; }
   if(act === 'tbfold'){ ui.tbOpen = !ui.tbOpen; render(); return; }
-  if(act === 'ttab'){ ui.ttab = b.getAttribute('data-k'); if(ui.ttab === 'shoken' && !Object.keys(SK.dirty).length && !SK.busy){ SK.rows = null; SK.fail = false; } if(ui.ttab === 'tally') ui.tRound = 0; render(); window.scrollTo(0, 0); return; }
+  if(act === 'ttab'){ ui.ttab = b.getAttribute('data-k'); ui.skOpen = false; ui.skStep = null; if(ui.ttab === 'shoken' && !Object.keys(SK.dirty).length && !SK.busy){ SK.rows = null; SK.fail = false; } if(ui.ttab === 'tally') ui.tRound = 0; render(); window.scrollTo(0, 0); return; }
   if(act === 'modes-off'){
     commit(function(){ var mm = S.modes[ui.tCls] = S.modes[ui.tCls] || blankModes(); MODES.forEach(function(x){ mm[x.k] = x.scoped ? 'off' : false; }); mm.rot = null; });
     ui.modeNote = ui.tCls; toast(ui.tCls + '組を ぜんぶ 切に しました'); render(); return;
@@ -2192,17 +2369,40 @@ document.addEventListener('click', function(e){
     commit(function(){ var mm = S.modes[ui.tCls] = S.modes[ui.tCls] || blankModes(); mm.round = (mm.round || 1) + 1; }, true);
     ui.modeNote = ui.tCls; render(); toast(ui.tCls + '組を 第' + roundOf(ui.tCls) + '回に しました'); return;
   }
-  if(act === 'skprep'){ Platform.kigou(function(k){ if(!k){ toast('記号を 用意 できませんでした'); return; } ui.kigou = k; render(); }); return; }
-  if(act === 'skgem'){ copyText($id('sk-out').value); toast('コピーしました（Gemini に 貼れます）'); return; }
-  if(act === 'skstep'){ ui.skStep = Number(b.getAttribute('data-n')); ui.skEv = null; skFlush(); render(); window.scrollTo(0, 0); return; }
+  if(act === 'skgem'){ copyText($id('sk-out').value); toast('コピーしました'); skGo(4); return; }
+  if(act === 'skstep'){ skGo(Number(b.getAttribute('data-n'))); return; }
+  if(act === 'skopen'){ ui.skOpen = true; render(); return; }
+  if(act === 'skscope'){ ui.skScope = b.getAttribute('data-k'); render(); return; }
+  if(act === 'skrest'){ ui.skScope = 'rest'; skGo(3); return; }
+  if(act === 'skqdel'){ skSet(id, {quote:''}); skFlush(); render(); return; }
+  if(act === 'skalt'){ if(SK.alt[id]) skSet(id, SK.alt[id]); delete SK.alt[id]; skFlush(); render(); return; }
+  if(act === 'sksample'){ ui.skIn = skSample(skCls()); render(); return; }
+  if(act === 'skretry'){ copyText('今の返答を、次の形だけで、全員分、コードブロックに入れて出し直してください。説明や前置きは書かないでください。\n〔記号〕 | 観点の番号 | 根拠の引用 | 所見の文'); toast('コピーしました。Gemini の 同じ 会話に 貼って 送って ください'); return; }
+  if(act === 'skother'){ ui.skCls = b.getAttribute('data-c'); act = 'skimp'; }
+  if(act === 'furi-open'){ furiOpen(); return; }
+  if(act === 'furi-close'){ ui.furi = false; render(); return; }
+  if(act === 'furi-kan'){ FU.d.kan = Number(b.getAttribute('data-n')); FU.err = ''; if(!isTeacher()) furiDraft(FU.d); render(); return; }
+  if(act === 'furi-how'){ var hj = Number(b.getAttribute('data-n')), hi = FU.d.how.indexOf(hj); if(hi >= 0) FU.d.how.splice(hi, 1); else FU.d.how.push(hj); if(!isTeacher()) furiDraft(FU.d); render(); return; }
+  if(act === 'furi-send'){ if(!FU.busy) furiSend(); return; }
+  if(act === 'furi-print'){ furiPrintOn(); setTimeout(function(){ window.print(); }, 50); return; }
+  if(act === 'furion'){ var fc = b.getAttribute('data-c'), fv = b.getAttribute('data-v'); commit(function(){ var mm = S.modes[fc] = S.modes[fc] || blankModes(); mm.furi = fv; }); ui.modeNote = fc; render(); return; }
+  if(act === 'furi-kid'){ ui.fuKid = ui.fuKid === id ? null : id; FU = {id:id, d:Object.assign(furiBlank(), JSON.parse(JSON.stringify(skFuri(id) || {}))), err:''}; render(); return; }
+  if(act === 'furi-kidsave'){
+    if(!FU.d.kan){ FU.err = '⑴の 番号を えらんで ください。'; render(); return; }
+    var fk = FU.id; Platform.furiPut(Object.assign({id:fk}, FU.d), function(r){ if(r && r.ok){ SK.furi[fk] = Object.assign({}, FU.d, {by:'先生'}); SK_EV = null; ui.fuKid = null; toast('入れました'); } else FU.err = r && r.why === 'own' ? 'この 子は 自分で 出して います。「数え直す」を 押して ください。' : '入れられませんでした。もう一度 押して ください。'; render(); }); return;
+  }
   if(act === 'skev'){ ui.skEv = ui.skEv === id ? null : id; render(); return; }
   if(act === 'skf'){ ui.skF = b.getAttribute('data-k'); render(); return; }
   if(act === 'sksave'){ skFlush(); return; }
-  if(act === 'skreload'){ SK.fail = false; render(); return; }
+  if(act === 'skreload'){ if(!Object.keys(SK.dirty).length && !SK.busy) SK.rows = null; SK.fail = false; ui.fuKid = null; render(); return; }
   if(act === 'skimp'){
     var R0 = skImport(ui.skIn, skCls());
-    if(!R0.n){ ui.skErr = '読める 行が ありませんでした。「〔記号〕 | 番号 | 引用 | 文」の 行を ふくめて、返答を ぜんぶ 貼って ください。'; render(); return; }
-    ui.skErr = ''; ui.skIn = ''; ui.skStep = 3; ui.skF = 'todo'; toast(R0.n + '人分を 取り込みました'); render(); window.scrollTo(0, 0); return;
+    if(!R0.n){
+      var oc = Object.keys(R0.other).sort(function(x, y){ return R0.other[y] - R0.other[x]; })[0];
+      ui.skErr = oc ? {t:'これは ' + oc + '組の 返答です（いまは ' + skCls() + '組を ひらいて います）。', cls:oc} : {t:'所見の 行が 見つかりませんでした。返答の 下の「コピー」の しるしを 押して、もう一度 貼って ください。それでも 読めない 時は、下の 文を Gemini に 送って ください。'};
+      render(); return;
+    }
+    ui.skErr = null; ui.skIn = ''; ui.skScope = null; ui.skF = 'todo'; toast(R0.n + '人分を 取り込みました'); skGo(6); return;
   }
   if(act === 'skfix' || act === 'skfixbad'){
     var sr = skRow(id); if(!sr.kan || !sr.text.trim()){ toast(sr.kan ? '所見の 文が ありません' : '観点を えらんで ください'); return; }
@@ -2210,8 +2410,8 @@ document.addEventListener('click', function(e){
     skSet(id, {fix:true}); skFlush(); render(); return;
   }
   if(act === 'skunfix'){ skSet(id, {fix:false}); ui.skF = 'todo'; skFlush(); render(); return; }
-  if(act === 'sktsv'){ copyText(skTSV([SK_HEAD].concat(skTable(skCls())))); toast('表を コピーしました（Excel に 貼れます）'); return; }
-  if(act === 'sktsv1'){ copyText(skTSV(skTable(skCls()).map(function(r){ return [r[5]]; }))); toast('所見の 列だけ コピーしました（' + skKids(skCls()).length + '行）'); return; }
+  if(act === 'sktsv'){ copyText(skTSV([SK_HEAD].concat(skTable(skCls())))); toast('表を コピーしました'); ui.skCopied = 'all'; skGo(8); return; }
+  if(act === 'sktsv1'){ copyText(skTSV(skTable(skCls()).map(function(r){ return [r[5]]; }))); toast('所見の 列だけ コピーしました'); ui.skCopied = 'one'; skGo(8); return; }
   if(act === 'help'){ var hk = b.getAttribute('data-k'); ui.help = ui.help === hk ? null : hk; render(); return; }
   if(act === 'moreopen'){ e.preventDefault(); ui.moreOpen = !ui.moreOpen; render(); return; }
   if(act === 'fopen'){ ui.fOpen = !ui.fOpen; render(); return; }
@@ -2270,12 +2470,12 @@ function onSearchInput(el){
 }
 /* 所見の 欄：打つ たびに 覚え、印と 字数だけ 書きかえる（欄は 描き直さない） */
 function onSkField(el){
-  var id = el.getAttribute('data-id'), f = el.getAttribute('data-skf'), p = {}; p[f] = el.value; skSet(id, p);
+  var id = el.getAttribute('data-id'), f = el.getAttribute('data-skf'), p = {}; p[f] = el.value; if(f === 'text') p.hand = true; skSet(id, p);
   if(f !== 'text') return;
   document.querySelectorAll('[data-skflag]').forEach(function(x){ if(x.getAttribute('data-skflag') === id) x.innerHTML = skFlagHTML(id); });
   document.querySelectorAll('[data-skn]').forEach(function(x){ if(x.getAttribute('data-skn') === id) x.textContent = el.value.length + '字'; });
 }
-document.addEventListener('input', function(e){ if(e.target.id === 'sk-in'){ ui.skIn = e.target.value; return; } if(e.target.getAttribute && e.target.getAttribute('data-skf')){ onSkField(e.target); return; } if(e.target.id === 'w-ans' && ui.sheet){ ui.sheet.ans = e.target.value; return; } if(e.target.id === 'w-text' && ui.sheet){ ui.sheet.text = e.target.value; ui.sheet.caret = e.target.selectionStart; return; } if(!e.isComposing) onSearchInput(e.target); });
+document.addEventListener('input', function(e){ if(e.target.id === 'sk-in'){ ui.skIn = e.target.value; return; } if(e.target.getAttribute && e.target.getAttribute('data-fu')){ if(FU.d) FU.d[e.target.getAttribute('data-fu')] = e.target.value; if(!isTeacher()) furiDraft(FU.d); return; } if(e.target.getAttribute && e.target.getAttribute('data-skf')){ onSkField(e.target); return; } if(e.target.id === 'w-ans' && ui.sheet){ ui.sheet.ans = e.target.value; return; } if(e.target.id === 'w-text' && ui.sheet){ ui.sheet.text = e.target.value; ui.sheet.caret = e.target.selectionStart; return; } if(!e.isComposing) onSearchInput(e.target); });
 document.addEventListener('selectionchange', function(){ var a = document.activeElement; if(a && a.id === 'w-text' && ui.sheet) ui.sheet.caret = a.selectionStart; });
 document.addEventListener('compositionend', function(e){ onSearchInput(e.target); });
 /* ショートカット：Ctrl+Z もどす／Ctrl+Y・Ctrl+Shift+Z やり直す／Ctrl+F さがす／Esc とじる。
@@ -2337,29 +2537,44 @@ var TRIAL_STEPS = [
     '「見合い会」：見合い会の 画面を 入れると 待ち画面 →「開いた 児童」が そろったら「はじめる」。1つの 班の 時間・一時停止・つぎの 班へ・やめる',
     '調べモード（ふだんの 活動）：入れると 付箋の 右下に めくれが 出て、うらに しらべた ことを 書ける（見本では 入れて ある。切っても 書いた ことは のこる）',
     '「第2回に すすめる」で 回を 進める。もどせない 操作は 2回 押し（1回目で 赤く なり、何が 起きるか 出る）',
-    '本番では 児童の 画面に 10秒ほどで 届く。上の「見本の 切り替え」で 児童に して たしかめる']}
+    '本番では 児童の 画面に 10秒ほどで 届く。上の「見本の 切り替え」で 児童に して たしかめる']},
+  {who:'teacher', title:'⑧ 所見の 下書き（先生）', shoken:true, items:[
+    '上の 図の 点を、1 から 8 まで 順に 進む。青い 点が いま する こと。下の 段は といボードの 外（Gemini・Excel）です',
+    '5 で「見本の 返答を 入れる」を 押すと、Gemini を 使わずに 最後まで 試せる',
+    '見本の 返答には、わざと まちがいが 入って いる：赤い 印の 人と、返って こなかった 人が 1人ずつ',
+    '直した 文は 自動で 保存。確定した 人の 文は、取り込み直しても かわらない']}
 ];
+/* 体験の アンケート：数人分の 架空の 回答（書いて ある 時は そのまま） */
+function trialFuri(){
+  if(Object.keys(Platform.lsGet('.furi')).length) return;
+  Platform.lsSet('.furi', {
+    A01:{kan:3, why:'ホームベースが うめて あるのを 見て、どうしてか 気に なった時', how:[1, 3], learn:'むかしは 球場だった', craft:'', after:'', by:'本人'},
+    A02:{kan:4, why:'本に のって いなくて、駅の 人に 聞いた時', how:[2], learn:'2002年に こわされた', craft:'年表に した', after:'ほかの 駅も しらべたい', by:'本人'},
+    A05:{kan:7, why:'友だちの コメントが すごいと 思った', how:[], learn:'', craft:'', after:'', by:'先生'}});
+  SK.rows = null;
+}
 function trialGo(n){
   var st = TRIAL_STEPS[n]; TRIAL_ST.n = n;
   S.modes.A = S.modes.A || blankModes();
   S.modes.A.starOut = st.star ? 'class' : 'off';
   S.modes.A.rot = st.rot ? {min:4, start:nowMs(), paused:null} : null;
   if(st.view) S.modes.A.view = 'class';
+  S.modes.A.furi = st.shoken ? 'on' : 'off'; if(st.shoken) trialFuri();
   S.modes.A.research = st.research || st.mode ? 'on' : 'off';
   if(st.split){
     S.modes.A.view = 'off'; S.modes.A.propose = 'off'; S.modes.A.research = 'off';
     SPLIT = {cur:1, panes:[{me:'A01', ui:newUi()}, {me:'teacher', ui:newUi({ttab:'mode'})}]};
     me = 'teacher'; ui = SPLIT.panes[1].ui;
   } else {
-    SPLIT = null; ui = newUi({ttab:st.tally ? 'tally' : st.mode ? 'mode' : null}); me = st.who;
+    SPLIT = null; ui = newUi({ttab:st.tally ? 'tally' : st.mode ? 'mode' : st.shoken ? 'shoken' : null}); me = st.who;
   }
   Platform.setMe(me); Platform.push(null); render(); window.scrollTo(0, 0);
 }
 function trialHTML(){
   var n = TRIAL_ST.n || 0, st = TRIAL_STEPS[n];
-  var fold = '<button class="trialfold" data-act="trial-min" aria-expanded="' + !TRIAL_ST.min + '">' + (TRIAL_ST.min ? '▶ 体験の 案内（' + '①②③④⑤⑥⑦'[n] + '）を ひらく' : '▼ 体験の 案内（たたむ）') + '</button>';
+  var fold = '<button class="trialfold" data-act="trial-min" aria-expanded="' + !TRIAL_ST.min + '">' + (TRIAL_ST.min ? '▶ 体験の 案内（' + '①②③④⑤⑥⑦⑧'[n] + '）を ひらく' : '▼ 体験の 案内（たたむ）') + '</button>';
   if(TRIAL_ST.min) return '<div class="trial min">' + fold + '</div>';
-  return '<div class="trial">' + fold + '<div class="trial-tabs">' + TRIAL_STEPS.map(function(x, i){ return '<button class="' + (i === n ? 'on' : '') + '" data-act="trial-go" data-n="' + i + '">' + '①②③④⑤⑥⑦'[i] + '</button>'; }).join('')
+  return '<div class="trial">' + fold + '<div class="trial-tabs">' + TRIAL_STEPS.map(function(x, i){ return '<button class="' + (i === n ? 'on' : '') + '" data-act="trial-go" data-n="' + i + '">' + '①②③④⑤⑥⑦⑧'[i] + '</button>'; }).join('')
     + '</div><b>' + esc(st.title) + '</b><ul>' + st.items.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'
     + '<div class="row" style="margin:6px 0 0">' + (n > 0 ? '<button class="btn" data-act="trial-go" data-n="' + (n - 1) + '">← まえ</button>' : '') + (n < TRIAL_STEPS.length - 1 ? '<button class="btn primary" data-act="trial-go" data-n="' + (n + 1) + '">つぎ →</button>' : '')
     + confirmBtn('trial', 'trial-reset', '', '最初から', 'もう一度 押すと 最初から', '体験で 書いた 付箋・シールが 消えます（本番の データは そのまま）') + '</div></div>';

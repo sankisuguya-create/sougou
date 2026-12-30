@@ -538,14 +538,31 @@ function makeGas() {
   { let r = O.as(T, 'shokenPut', [[{ id: 'p1' + D, memo: '聞き取りに 行った' }, { id: 'nobody' + D, memo: 'x' }]]);
     ok(r.ok && r.rejected.length === 1, '所見：名簿に いない 人は はねる');
     O.as(T, 'shokenPut', [[{ id: 'p1' + D, kan: 3, text: '=1+1' }, { id: 'p2' + D, fix: true }]]);
-    let g = O.as(T, 'shokenGet');
+    let g = O.as(T, 'shokenGet').rows;
     ok(g['p1' + D].memo === '聞き取りに 行った' && g['p1' + D].kan === 3 && g['p1' + D].text === '　=1+1' && O.sheets['所見'].data.filter(x => x[0] === 'p1' + D).length === 1, '所見：別の 項目を 書いても 消えず 1人1行。「=」で 始まる 文は 数式に しない');
     ok(g['p2' + D].fix === false, '所見：観点と 文が ない ものは 確定に ならない');
-    O.as(T, 'shokenPut', [[{ id: 'p1' + D, text: 'あ'.repeat(500), kan: 99 }]]); g = O.as(T, 'shokenGet');
+    O.as(T, 'shokenPut', [[{ id: 'p1' + D, text: 'あ'.repeat(500), kan: 99 }]]); g = O.as(T, 'shokenGet').rows;
     ok(g['p1' + D].text.length === 400 && g['p1' + D].kan === 0, '所見：長すぎる 文・ない 観点は 直して のこす');
     const er = []; for (const w of ['p1' + D, 'zz@edu.nishi.or.jp']) for (const f of ['shokenGet', 'shokenPut']) { try { O.as(w, f, [[{ id: 'p1' + D, memo: 'いたずら' }]]); er.push('通った'); } catch (e) { er.push(e.message); } }
-    ok(/NOT_TEACHER/.test(er[0]) && /NOT_TEACHER/.test(er[1]) && /READ_ONLY/.test(er[2]) && /READ_ONLY/.test(er[3]) && O.as(T, 'shokenGet')['p1' + D].memo === '聞き取りに 行った', '所見：児童・見るだけの 先生は 読めず 書けない');
+    ok(/NOT_TEACHER/.test(er[0]) && /NOT_TEACHER/.test(er[1]) && /READ_ONLY/.test(er[2]) && /READ_ONLY/.test(er[3]) && O.as(T, 'shokenGet').rows['p1' + D].memo === '聞き取りに 行った', '所見：児童・見るだけの 先生は 読めず 書けない');
     ok(!JSON.stringify([O.as('p1' + D, 'boot'), O.as('p1' + D, 'poll', [{ teams: { 'A-1': 0 } }]), O.as(T, 'boot')]).includes('聞き取りに'), '所見：児童の 画面へ 送る ものに 所見は 入らない'); }
+  // 所見：根拠と「手で 直した」も のこる
+  { O.as(T, 'shokenPut', [[{ id: 'p2' + D, kan: 3, text: '文', quote: '〔ab〕さん', hand: true, fix: true }]]); const g = O.as(T, 'shokenGet').rows['p2' + D]; ok(g.quote === '〔ab〕さん' && g.hand === true && g.fix === true, '所見：根拠・手直し・確定が シートに のこる'); }
+  // ふりかえりアンケート
+  { const P1 = 'p1' + D, P2 = 'p2' + D, F = { kan: 5, why: 'したこと', how: [2, 9, 2], learn: '=1+1', craft: 'く'.repeat(300), after: '' };
+    const cur = () => JSON.parse(O.sheets.modes.data.find(r => r[0] === 'A')[1]), setF = v => O.as(T, 'apply', [{ up: [], del: [], star: [], modes: { cls: 'A', m: Object.assign(cur(), { furi: v }) } }]);
+    ok(O.as(P1, 'furiPut', [F]).why === 'closed', 'アンケート：先生が ひらくまで 出せない（サーバーでも）');
+    O.as(P1, 'apply', [{ up: [], del: [], star: [], modes: { cls: 'A', m: Object.assign(cur(), { furi: 'on' }) } }]); ok(cur().furi !== 'on', 'アンケート：児童は ひらけない');
+    setF('on'); ok(O.as(P1, 'poll', [{ teams: { 'A-1': 0 }, mv: '' }]).modes.A.furi === 'on', 'アンケート：ひらいた ことが 児童に 届く');
+    ok(O.as(P1, 'furiPut', [{ kan: 5, why: ' ' }]).why === 'empty' && O.as(P1, 'furiPut', [{ kan: 9, why: 'x' }]).why === 'empty', 'アンケート：番号と わけが ないと 出せない');
+    ok(O.as(P1, 'furiPut', [Object.assign({ id: P2 }, F)]).ok, 'アンケート：出せる'); O.as(P1, 'furiPut', [Object.assign({}, F, { kan: 4 })]);
+    let g = O.as(T, 'shokenGet').furi; ok(g[P1].kan === 4 && !g[P2] && g[P1].how.join() === '2' && g[P1].learn === '　=1+1' && g[P1].craft.length === 200 && O.sheets['ふりかえり'].data.filter(r => r[0] === P1).length === 1, 'アンケート：1人1行。ほかの 子の 分は 書けず、長さ・数式は 直して のこす');
+    const m1 = O.as(P1, 'furiGet'), m2 = O.as(P2, 'furiGet'); ok(m1.mine.kan === 4 && m1.notes.includes('1はんの 問い') && m2.mine === null && !JSON.stringify(m2).includes('したこと') && !JSON.stringify(m1).includes('@'), 'アンケート：児童に 届くのは 自分の 回答と 自分の 付箋だけ');
+    ok(!JSON.stringify([O.as(P2, 'boot'), O.as(P2, 'poll', [{ teams: { 'A-1': 0 } }])]).includes('したこと'), 'アンケート：班の 友だちの 画面に 回答は 入らない');
+    ok(O.as(T, 'furiPut', [Object.assign({ id: P1 }, F)]).why === 'own' && O.as(T, 'furiPut', [{ id: P2, kan: 8, why: '' }]).ok && O.as(T, 'shokenGet').furi[P2].by === '先生' && O.as(T, 'furiPut', [{ id: 'x' + D, kan: 8 }]).why === 'who', 'アンケート：先生は 紙の 分を 入れられ、本人が 出した ものは 書きかえない');
+    ok(O.as(P2, 'furiPut', [F]).ok && O.as(T, 'shokenGet').furi[P2].by === '本人', 'アンケート：あとから 本人が 出せば 本人の ものに なる');
+    const er = []; for (const f of ['furiGet', 'furiPut']) { try { O.as('zz@edu.nishi.or.jp', f, [Object.assign({ id: P1 }, F)]); er.push('通った'); } catch (e) { er.push(e.message); } } ok(/NOT_CHILD/.test(er[0]) && /READ_ONLY/.test(er[1]), 'アンケート：見るだけの 先生は 読めず 書けない');
+    setF('off'); }
   // 「先生」シートに ない 先生の メール：見るだけ
   { const V = 'zz@edu.nishi.or.jp', bv = O.as(V, 'boot');
     ok(bv.me.role === 'teacher' && bv.me.ro === true && bv.items.length > 0, '登録の ない 先生は 見られる（見るだけ）');
@@ -559,9 +576,9 @@ function makeGas() {
   }
 
   // 所見：GAS の 通り道で 読み・保存・開き直し
-  await ta.click('[data-act=ttab][data-k=shoken]'); await ta.waitForSelector('.skrow'); await ta.fill('#skm-0', '発表の 声が よく 届いた'); await ta.waitForFunction(() => document.getElementById('sk-stat').textContent === '保存ずみ', null, { timeout: 8000 });
+  await ta.click('[data-act=ttab][data-k=shoken]'); await ta.click('[data-act=skopen]'); await ta.click('.skn[data-n="2"]'); await ta.waitForSelector('#skm-0'); await ta.fill('#skm-0', '発表の 声が よく 届いた'); await ta.waitForFunction(() => document.getElementById('sk-stat').textContent === '保存ずみ', null, { timeout: 8000 });
   ok(G.sheets['所見'].data.some(r => r[1] === '発表の 声が よく 届いた'), '所見：書いた 一言が スプレッドシートに のこる');
-  await ta.click('[data-act=ttab][data-k=mode]'); await ta.click('[data-act=ttab][data-k=shoken]'); await ta.waitForSelector('.skrow');
+  await ta.click('[data-act=ttab][data-k=mode]'); await ta.click('[data-act=ttab][data-k=shoken]'); await ta.click('[data-act=skopen]'); await ta.click('.skn[data-n="2"]'); await ta.waitForSelector('#skm-0');
   ok(await ta.inputValue('#skm-0') === '発表の 声が よく 届いた', '所見：タブを 開き直すと シートから 読む');
   // 先生の 一覧
   await ta.click('[data-act=ttab][data-k=list]');
