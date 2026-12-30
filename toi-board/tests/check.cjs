@@ -891,19 +891,114 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) failed+
   ok(await page.locator('[data-act=aicopy]').count() === 4, 'Gemini 用を 押すと 目的が 出る');
   await page.click('[data-act=aiopen]');
   }
-  // 所見の 叩き台：根拠と 文例の 候補。Gemini 用は 名前を 記号に（共通基盤 §8）
+  // 所見：点と線の 全体図に そって 1〜8。アンケート → 一言 → コピー → Gemini → 返答 → 確かめる → 表 → Excel
   {
-  const sp = await ctx.newPage(); await sp.goto(FILE + '?trial=1'); await sp.waitForSelector('.trial'); await sp.click('.trial [data-act=trial-min]');
+  const sp = await ctx.newPage(); sp.on('pageerror', e => errors.push('所見 ' + e.message));
+  const openS = async () => { if (await sp.isVisible('.trial-tabs')) await sp.click('.trial [data-act=trial-min]'); await sp.selectOption('#who', 'teacher'); await sp.click('[data-act=ttab][data-k=shoken]'); await sp.click('[data-act=skopen]'); await sp.waitForSelector('.skmap'); };
+  const go = n => sp.click(`.skn[data-n="${n}"]`), now = () => sp.getAttribute('.skn.now', 'data-n');
+  await sp.goto(FILE + '?trial=1'); await sp.waitForSelector('.trial'); await sp.click('.trial [data-act=trial-min]');
   await sp.selectOption('#who', 'teacher'); await sp.click('[data-act=ttab][data-k=shoken]');
-  await sp.selectOption('select[data-chg=skid]', 'A01');
-  ok(await sp.locator('.skc').count() >= 2 && !(await sp.textContent('.teacher')).match(/評定|成績/), '所見：児童を えらぶと 根拠と 文例の 候補が 出る（評定・成績の 語は 使わない）');
-  await sp.click('[data-act=skprep]');
-  const ex = await sp.inputValue('#sk-out');
-  ok(/〔[a-z0-9]{2}〕/.test(ex) && !ex.includes('青空') && !ex.includes('やまかわ') && !ex.includes('A01') && !/[ABC]組|ばん/.test(ex), 'Gemini 用は 記号に 置き換わり、名前（本文中の 友だちの 名前も）・番号・組が 入らない');
-  const sym = ex.match(/〔([a-z0-9]{2})〕/)[0];
-  await sp.fill('#sk-in', sym + 'さんは 問いを 立てました'); await sp.waitForTimeout(600);
-  ok((await sp.textContent('.skback')).includes('青空 たろう'), 'Gemini の 回答を 貼ると 記号を 名前に もどして 見せる');
+  ok(await sp.isVisible('.warn:has-text("電子黒板に")') && !(await sp.textContent('.teacher')).includes('青空') && await sp.locator('.skrow').count() === 0, '所見：開く前に 1回 確かめ、それまで 名前を 出さない（投影中の 押しまちがい）');
+  await openS();
+  const kidsN = await sp.evaluate(() => skKids('A').length);
+  ok(await sp.locator('.skn').count() === 8 && await sp.locator('.skline line').count() === 7 && await sp.locator('.skn.out').count() === 2 && await now() === '1', '所見：全体図は 点8つ・線7本。Gemini と Excel は 下の 段、いまの 点は 1つ');
+  await go(2); ok(await sp.locator('.skrow').count() === kidsN && !(await sp.textContent('.teacher')).match(/評定|成績/), '所見：組の 全員が 1人1行で ならぶ（評定・成績の 語は 使わない）');
+  await sp.fill('#skm-1', '青空さんと 聞き取りに 行った'); await go(3);
+  const ex = await sp.inputValue('#sk-out'), rec = ex.slice(ex.indexOf('# 児童の記録')), K = await sp.evaluate(() => ui.kigou);
+  ok(ex.includes('8 自己の生き方を見つめる力') && ex.includes('「見つけよう！伝えよう！西宮の魅力」では、'), '所見：Gemini 用に 8観点と 書き方が 入る');
+  ok((rec.match(/\n## 〔/g) || []).length > 3 && !/青空|やまかわ|山川|A0\d|[ABC]組|ばん/.test(rec) && rec.includes('〔' + K.A01 + '〕さんと 聞き取りに 行った') && rec.includes('〔' + K.A02 + '〕さんの 問いと'), '所見：学級まとめて 書き出し、名前（友だちの コメント・一言の 中も）・番号・組は 入らない');
+  ok(!/星\d|流れ星\d|いいね\d/.test(rec) && rec.includes('友だちからもらったコメント（本人の言葉ではない）') && rec.includes('担当スポット：'), '所見：星・いいねの 数は わたさない。もらった コメントと スポット名は わたす');
+  await sp.click('[data-act=skgem]'); ok(await now() === '4' && await sp.isVisible('a[href="https://gemini.google.com/app"][target=_blank]') && await sp.isVisible('.skn.did[data-n="3"]'), '所見：コピーすると つぎの 点へ 進み、すんだ 点に ✓。Gemini を ひらく 入口が ある');
+  const ev = await sp.evaluate(() => { const o = {}; skKids('A').forEach(c => { const e = shokenEvidence(c.id); o[c.id] = { q: e.qs.map(n => n.text), got: e.got.map(x => x.text) }; }); return o; });
+  const U = '「見つけよう！伝えよう！西宮の魅力」では、', ids = Object.keys(ev).filter(i => ev[i].q.length), [k1, k2, k3, k4] = ids, gotKid = ids.find(i => ev[i].got.length && ![k2, k3, k4].includes(i));
+  await go(5); await sp.fill('#sk-in', 'なにも ない'); await sp.click('[data-act=skimp]');
+  ok(await sp.isVisible('.warn:has-text("見つかりませんでした")') && await sp.isVisible('[data-act=skretry]'), '所見：形の ちがう 返答は、つぎに する ことを 出す');
+  await sp.fill('#sk-in', `〔${K.B01}〕 | 3 | x | ${U}問いを立てました。`); await sp.click('[data-act=skimp]');
+  ok(await sp.isVisible('.warn:has-text("B組の 返答です")') && await sp.isVisible('[data-act=skother][data-c=B]'), '所見：別の 組の 返答だと 知らせ、その組へ 切りかえられる');
+  const reply = ['```', `〔${K[k1]}〕 | 3 | ${ev[k1].q[0]} | ${U}「${ev[k1].q[0]}」という課題を立てました。調べたいことを選びました。`,
+    `| 〔${K[k2]}〕 | 3 課題 | ${ev[k3].q.find(x => !ev[k2].q.includes(x))} | ${U}問いを立てました。 |`,
+    `〔${K[k3]}〕\t2\t空を とぶ くじら\t${U}〔${K.A01}〕さんと考えました。`,
+    `〔${K[k4]}〕 | 観察 | | 発表の ようす`, '〔zz〕 | 3 | x | y', `〔${K[k1]}〕 こわれた 行`, '```'].join('\n');
+  await sp.fill('#sk-in', reply); await sp.click('[data-act=skimp]'); await sp.waitForSelector('.skcard');
+  const card = i => sp.locator(`.skcard[data-kid="${i}"]`);
+  ok(await card(k1).locator('.skf').count() === 0 && (await card(k1).locator('textarea').inputValue()).includes(ev[k1].q[0]) && await card(k1).locator('select').inputValue() === '3', '所見：記録に ある 引用は 印なしで、観点と 文が 入る');
+  ok((await card(k2).locator('.skf.bad').first().textContent()).includes('ほかの 子の 記録'), '所見：ほかの 子の 記録を 引用したら 赤い 印');
+  ok((await card(k3).textContent()).includes('この子の 記録に ない') && (await card(k3).textContent()).includes('友だちの 名前（青空 たろう）'), '所見：記録に ない 引用と、文に 入った 友だちの 名前に 印');
+  ok((await card(k4).textContent()).includes('記録だけでは 書けません：発表の ようす') && await sp.isVisible('.hint:has-text("この 組に ない 記号が 1つ")') && await sp.isVisible('.hint:has-text("読めない 行が 1つ")'), '所見：記録が 足りない 子・読めない 行を 知らせる');
+  if (gotKid) ok(await sp.evaluate(i => skWhere(i, shokenEvidence(i).got[0].text), gotKid) === 'got', '所見：友だちの コメントを 本人の ことばと 取りちがえない');
+  { const hm = await sp.evaluate(() => new Promise(done => { const f = S.items.find(x => x.author === 'A02' && x.kind === 'note' && !x.kb && x.face === 'front'), m = S.items.find(x => x.author === 'A05' && x.kind === 'note' && !x.kb && x.face === 'front');
+      S.stars.push({ noteId: f.id, viewer: 'A01', k: 'hm', rd: 0 }, { noteId: m.id, viewer: 'A05', k: 'hm', rd: 0 });
+      setTimeout(() => { const t = shokenExport('A', ui.kigou).text, w = [skWhere('A01', f.text), skWhere('A05', m.text)]; S.stars = S.stars.filter(s => s.k !== 'hm'); done({ t, w }); }, 30); }));
+    ok(hm.t.includes('本命に選んだ問い（班の友だちが書いた問い）：') && hm.t.includes('本命に選んだ問い（自分が書いた問い）：') && hm.w.join() === 'hm,own', '所見：本命は だれが 書いた 問いかを 分けて わたし、友だちの 問いなら 印を 出す'); }
+  // 開き直しても 赤い 印は 消えない（前は 消えて いた）
+  await sp.waitForTimeout(1500); await sp.reload(); await sp.waitForSelector('#who'); await openS();
+  ok(await now() === '6' && (await card(k2).textContent()).includes('ほかの 子の 記録') && (await card(k3).textContent()).includes('この子の 記録に ない'), '所見：開き直すと つづきの 点から 始まり、根拠の 印も のこる');
+  // 足りない 人だけ
+  await sp.click('[data-act=skrest]'); const r2 = await sp.inputValue('#sk-out');
+  ok(await now() === '3' && !r2.slice(r2.indexOf('# 児童の記録')).includes('## 〔' + K[k1] + '〕') && r2.includes('## 〔' + K[k4] + '〕'), '所見：まだ 文が ない 人だけ 書き出せる');
+  // 手で 直した 文は 取り込みで 消えない（前は 消えて いた）
+  await go(6); const tx = card(k3).locator('textarea'); await tx.fill(U + '先生が 直した 文です。'); await sp.evaluate(() => afterRemote());
+  ok(!(await card(k3).textContent()).includes('友だちの 名前') && await sp.evaluate(() => document.activeElement.classList.contains('sktx')), '所見：文を 直すと 印が 消え、書いている 間は 欄を 描き直さない');
+  await go(5); await sp.fill('#sk-in', `〔${K[k3]}〕 | 3 | ${ev[k3].q[0]} | ${U}新しい案です。`); await sp.click('[data-act=skimp]');
+  ok((await card(k3).locator('textarea').inputValue()).includes('先生が 直した') && (await card(k3).textContent()).includes('新しい案です。'), '所見：手で 直した 文は 上書きせず、新しい 案を 下に ならべる');
+  await card(k3).locator('[data-act=skalt]').click(); ok((await card(k3).locator('textarea').inputValue()).includes('新しい案です。'), '所見：えらべば 新しい 案に かえられる');
+  await card(k1).locator('[data-act=skfix]').click(); await sp.waitForTimeout(100);
+  ok(await card(k1).count() === 0 && (await sp.textContent('.skn[data-n="6"]')).includes('1／' + kidsN), '所見：確定すると「まだ」から 消え、図の 人数が すすむ');
+  await card(k2).locator('[data-act=skfixbad]').click();
+  ok(!(await sp.evaluate(i => skRow(i).fix, k2)) && await card(k2).locator('text=それでも 確定').count() === 1, '所見：赤い 印の ある 文は 2回 押さないと 確定しない');
+  await card(k2).locator('[data-act=skqdel]').click(); ok(await card(k2).locator('.skf.bad').count() === 0, '所見：先生が 確かめたら 根拠の 印を 消せる');
+  await sp.click('[data-act=skf][data-k=done]'); await card(k1).locator('[data-act=skunfix]').click(); await card(k1).locator('textarea').fill(U + '1行目\n2行目\t"引用"'); await card(k1).locator('[data-act=skfix]').click();
+  await go(7); await sp.evaluate(() => { window.__c = []; window.copyText = t => window.__c.push(t); });
+  ok(await sp.locator('.sktable tbody tr').count() === kidsN && await sp.isVisible('.warn:has-text("まだ 確定して いない")'), '所見：表は 人数分の 行。まだの 人数を 知らせる');
+  await sp.click('[data-act=sktsv]'); ok(await now() === '8' && (await sp.textContent('.skhow')).includes(kidsN + '人'), '所見：表を コピーすると Excel の 手順と、最後の 行の 確かめ方が 出る');
+  await go(7); await sp.click('[data-act=sktsv1]');
+  const [tsv, one] = await sp.evaluate(() => window.__c), L = tsv.split('\n').map(x => x.split('\t'));
+  ok(L.length === kidsN + 1 && L.every(r => r.length === 6) && L[0].join() === '組,番号,名前,観点,観点の 名前,所見' && L.slice(1).every((r, i, a) => !i || Number(a[i - 1][1]) <= Number(r[1])), '所見：表は 見出し＋番号順の 1人1行・6列（改行・タブで くずれない）');
+  const r1 = L.find(r => r[2] === '青空 たろう');
+  ok(k1 === 'A01' && r1[3] === '3' && r1[5] === U + '1行目 2行目 ”引用”' && L.filter(r => r[5]).length === 2 && one.split('\n').length === kidsN, '所見：確定した 文だけ 入り、列だけの コピーでも 人数分の 行が ならぶ');
+  await sp.waitForTimeout(1400); await sp.reload(); await sp.waitForSelector('#who'); await openS(); await go(2);
+  ok(await sp.inputValue('#skm-1') === '青空さんと 聞き取りに 行った' && (await sp.textContent('.skn[data-n="6"]')).includes('1／'), '所見：一言と 確定は 開き直しても のこる');
+  await sp.evaluate(() => { ui.ro = true; render(); });
+  ok((await sp.textContent('.shoken')).includes('学年の 担当の 先生に') && await sp.locator('.skrow').count() === 0, '所見：登録の ない 先生には、だれに 何を 頼むかを 出す（中身は 出さない）');
+  // 体験⑧：Gemini なしで 最後まで
+  if (!(await sp.isVisible('.trial-tabs'))) await sp.click('[data-act=trial-min]'); await sp.click('.trial [data-act=trial-go][data-n="7"]'); await sp.click('[data-act=trial-min]'); await sp.click('[data-act=skopen]'); await sp.waitForSelector('.skmap');
+  await go(5); await sp.click('[data-act=sksample]'); await sp.click('[data-act=skimp]'); await sp.waitForSelector('.skcard');
+  ok(await sp.locator('.skf.bad').count() > 0 && await sp.isVisible('[data-act=skrest]'), '所見：体験では 見本の 返答で、赤い 印と 足りない 人まで 試せる');
   await sp.close();
+  }
+  // ふりかえりアンケート：先生が ひらいた 組だけ・本人と 先生だけ・印刷用
+  {
+  const fp = await ctx.newPage(); fp.on('pageerror', e => errors.push('アンケート ' + e.message));
+  await fp.goto(FILE + '?trial=1'); await fp.waitForSelector('.trial'); await fp.evaluate(() => { S = fresh(); skWipe(); trialSeed(); trialGo(0); TRIAL_ST.min = true; render(); });
+  await fp.selectOption('#who', 'A01'); ok(await fp.locator('[data-act=furi-open]').count() === 0, 'アンケート：ひらく 前は 児童に 出ない');
+  await fp.selectOption('#who', 'teacher'); await fp.click('[data-act=ttab][data-k=mode]'); if (await fp.isVisible('[data-act=fullset]')) await fp.click('[data-act=fullset]');
+  await fp.click('[data-act=furion]'); await fp.selectOption('#who', 'B01'); ok(await fp.locator('[data-act=furi-open]').count() === 0, 'アンケート：ひらいた 組だけに 出る');
+  await fp.selectOption('#who', 'A01'); await fp.click('[data-act=furi-open]'); await fp.waitForSelector('.fuo');
+  ok(await fp.locator('.fuo').count() === 8 && await fp.locator('.futx').count() === 4 && (await fp.textContent('.furi')).includes('友だちには 見えません') && (await fp.textContent('.fumem')).includes('どうして うめたの？') && !(await fp.textContent('.furi')).match(/評定|成績|評価|所見/), 'アンケート：8つの 姿と 記述4つ、自分の 付箋、使い道の 説明が 出る');
+  await fp.click('[data-act=furi-send]'); ok(await fp.isVisible('.warn:has-text("1つ えらんで")'), 'アンケート：えらばないと 出せず、どこを 書くか 出る');
+  await fp.click('.fuo[data-n="4"]'); await fp.click('.fuo[data-n="5"]'); ok(await fp.locator('.fuo.on').count() === 1, 'アンケート：えらべるのは 1つ');
+  await fp.click('[data-act=furi-send]'); ok(await fp.isVisible('.warn:has-text("⑵")'), 'アンケート：わけも 書く');
+  await fp.fill('#fu-why', '見出しを なおした時'); await fp.click('[data-act=furi-how][data-n="2"]'); await fp.fill('#fu-learn', 'やまかわさんが 教えて くれた');
+  await fp.reload(); await fp.waitForSelector('#who'); if (await fp.isVisible('.trial-tabs')) await fp.click('.trial [data-act=trial-min]'); await fp.selectOption('#who', 'A01'); await fp.click('[data-act=furi-open]'); await fp.waitForSelector('.fuo');
+  ok(await fp.inputValue('#fu-why') === '見出しを なおした時' && await fp.locator('.fuo.on[data-n="5"]').count() === 1, 'アンケート：出す 前に 閉じても 書いた ものが のこる');
+  const fuBox = await fp.evaluate(() => [...document.querySelectorAll('.furi button')].map(b => b.offsetHeight).filter(h => h < 48).length);
+  ok(fuBox === 0 && await fp.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'アンケート：押す 所が 小さすぎず、横に はみ出さない');
+  await fp.click('[data-act=furi-send]'); await fp.waitForSelector('.fuok');
+  await fp.selectOption('#who', 'A02'); await fp.click('[data-act=furi-open]'); await fp.waitForSelector('.fuo'); ok(!(await fp.inputValue('#fu-why')) && await fp.locator('.fuo.on').count() === 0, 'アンケート：同じ 班の 子にも 見えない');
+  await fp.click('[data-act=furi-close]'); await fp.selectOption('#who', 'teacher'); await fp.click('[data-act=ttab][data-k=shoken]'); await fp.click('[data-act=skopen]'); await fp.waitForSelector('.skmap');
+  ok((await fp.textContent('.skn[data-n="1"]')).includes('1人') && (await fp.textContent('.sklist')).includes('✓ 出した'), 'アンケート：先生に 出した 人数と だれが まだかが 出る');
+  await fp.click('[data-act=furi-kid][data-id=A01]'); ok(await fp.locator('.skevx .futx[readonly]').count() === 4 && await fp.locator('[data-act=furi-kidsave]').count() === 0, 'アンケート：本人が 出した ものは 先生は 見るだけ');
+  await fp.click('[data-act=furi-kid][data-id=A03]'); await fp.click('.skevx .fuo[data-n="8"]'); await fp.fill('.skevx #fu-why', '紙で 書いた わけ'); await fp.click('[data-act=furi-kidsave]'); await fp.waitForTimeout(80);
+  ok((await fp.textContent('.sklist')).includes('✓ 紙') && (await fp.textContent('.skn[data-n="1"]')).includes('2人'), 'アンケート：紙で 書いた 子の 分を 先生が 入れられる');
+  await fp.click('.skn[data-n="3"]'); const fx = await fp.inputValue('#sk-out'), fk = await fp.evaluate(() => ui.kigou);
+  ok(fx.includes('本人が選んだ姿：5「つたわるように くふうした」') && fx.includes('人に 聞いた／〔' + fk.A02 + '〕さんが 教えて') && fx.includes('紙で 書いた わけ'), 'アンケート：所見の Gemini 用に 入り、中の 名前も 記号に なる');
+  ok(await fp.evaluate(() => { SK.rows.A01 = Object.assign(skBlank(), { kan: 3, text: '「' + SK_UNIT + '」では、「見出しを なおした時」と書きました。' }); const f = skFlags('A01').map(x => x[1]).join(); return f.includes('本人は「5') && !f.includes('記録に ない'); }), 'アンケート：本人の 選択と ちがう 観点に 印。回答の 引用は 記録として みとめる');
+  await fp.evaluate(() => furiPrintOn()); await fp.emulateMedia({ media: 'print' });
+  const pr = await fp.evaluate(() => { const r = document.querySelector('#print').getBoundingClientRect(); return [getComputedStyle(document.querySelector('#app')).display, r.height / 96 * 25.4, document.querySelectorAll('#print .po').length, document.querySelectorAll('#print .pl').length, document.querySelector('#print').textContent.includes('友だちには 見えません')]; });
+  await fp.pdf({ path: SHOTS + '/furi-print.pdf', preferCSSPageSize: true });
+  ok(pr[0] === 'none' && pr[2] === 8 && pr[3] === 15 && pr[4], 'アンケート：印刷用は 紙の 部分だけ 出る（8つの 姿・書く 線・説明）');
+  await fp.emulateMedia({ media: 'screen' }); await fp.evaluate(() => furiPrintOff()); ok(await fp.isVisible('.skmap') && !(await fp.isVisible('#print')), 'アンケート：印刷の あと 画面が もどる');
+  await fp.close();
   }
   // 見た目 80%：ブラウザの ズーム 80% と 同じ 見え方で、ボードは 画面の 幅いっぱい、ドラッグ・めくれも 動く
   {

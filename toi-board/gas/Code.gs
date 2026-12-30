@@ -3,11 +3,13 @@
    学年で 1つの スプレッドシートに 紐づけて 使う（拡張機能 → Apps Script）。
    画面は gas/Index.html（tools/build.cjs で src/index.html から 作る）。直すのは src/Code.gs。 */
 
-var API_VER = 19;
-var SH = {roster:'名簿', teachers:'先生', spots:'スポット', items:'items', stars:'stars', comments:'comments', modes:'modes', kigou:'記号'};
+var API_VER = 21;
+var SH = {roster:'名簿', teachers:'先生', spots:'スポット', items:'items', stars:'stars', comments:'comments', modes:'modes', kigou:'記号', shoken:'所見', furi:'ふりかえり'};
 var HEAD = {
   '名簿':['メール', '組', '班', '番号', '名前（姓 名・なくてもよい）', 'よみ（せい めい・なくてもよい）'],
   '記号':['メール', '記号'],
+  '所見':['メール', '一言', '観点', '文', '根拠', '手直し', '確定', '更新日時'],
+  'ふりかえり':['メール', '番号', 'したこと', 'しらべ方', '分かったこと', 'くふう', 'これから', '入れた人', '更新日時'],
   '先生':['メール', '組（空なら最初の組）'],
   'スポット':['組', '班', 'スポット名'],
   'items':['id', 'team', 'face', 'json', 'ver', 'del', 'by', 'at'],
@@ -76,7 +78,7 @@ function selfCheck(){
 }
 /* 班（1-1 など）や id を 入れる 列。スプレッドシートは「1-1」を 日付に、「12」を 数に 自動で 変えるので、
    この 列だけ 書式を 文字（@）に する。シート全体を 文字に すると 削除の 印（false）が 文字の "FALSE" に なり、消えた 扱いに なるので しない */
-var TEXT_COLS = {items:[1, 2, 3], stars:[1, 2, 3, 4, 7], comments:[1, 2, 3, 4], modes:[1], '記号':[1, 2]};
+var TEXT_COLS = {items:[1, 2, 3], stars:[1, 2, 3, 4, 7], comments:[1, 2, 3, 4], modes:[1], '記号':[1, 2], '所見':[1, 2, 4, 5], 'ふりかえり':[1, 3, 4, 5, 6, 7]};
 function textFormat_(n, sh){
   (TEXT_COLS[n] || []).forEach(function(c){ sh.getRange(1, c, sh.getMaxRows(), 1).setNumberFormat('@'); });
 }
@@ -170,7 +172,7 @@ function slots_(){
   cache_().put('slots', JSON.stringify(m), 21600);
   return m;
 }
-function blankModes_(){ return {view:'off', propose:'off', starIn:false, starOut:'off', round:1, orgMin:5, research:'off', cmtNo:'off'}; }
+function blankModes_(){ return {view:'off', propose:'off', starIn:false, starOut:'off', round:1, orgMin:5, research:'off', cmtNo:'off', furi:'off'}; }
 function roundOf_(modes, team){ return Number((modes[clsOf_(team)] || {}).round) || 1; }
 function modes_(){
   var c = cache_().get('modes');
@@ -284,6 +286,70 @@ function kigou(){
     return have;
   } finally { lock.releaseLock(); }
 }
+/* 所見（先生が 書いた 一言・観点・文・確定）。登録した 先生だけ。児童・見るだけの 先生には 届かない */
+function shokenTeacher_(){ var u = who_(); if(u.role !== 'teacher') throw new Error('NOT_TEACHER'); if(u.ro) throw new Error('READ_ONLY'); return u; }
+function yes_(v){ return v === true || String(v).toUpperCase() === 'TRUE'; }
+/* 「=」で 始まる 文が 数式に ならないように */
+function txt_(v, n){ v = String(v == null ? '' : v).slice(0, n); return /^[=+@\-]/.test(v) ? '　' + v : v; }
+function shokenGet(){
+  shokenTeacher_(); var out = {rows:{}, furi:{}};
+  rows_(SH.shoken).forEach(function(r){ var id = low_(r[0]); if(id) out.rows[id] = {memo:String(r[1] || ''), kan:Number(r[2]) || 0, text:String(r[3] || ''), quote:String(r[4] || ''), hand:yes_(r[5]), fix:yes_(r[6])}; });
+  rows_(SH.furi).forEach(function(r){ var id = low_(r[0]); if(id) out.furi[id] = furiOf_(r); });
+  return out;
+}
+/* ふりかえりアンケート：児童は 自分の 分だけ。先生（登録した 人）は 紙で 書いた 子の 分を 入れられる */
+var FURI_HOW = ['本', 'インターネット', '人に聞いた', '見に行った'];
+function furiOf_(r){ return {kan:Number(r[1]) || 0, why:String(r[2] || ''), how:String(r[3] || '').split('・').map(function(t){ return FURI_HOW.indexOf(t); }).filter(function(i){ return i >= 0; }), learn:String(r[4] || ''), craft:String(r[5] || ''), after:String(r[6] || ''), by:String(r[7] || '')}; }
+function furiGet(){
+  var u = who_(); if(u.role !== 'child') throw new Error('NOT_CHILD');
+  var mine = null, notes = [], text = {}, hm = [];
+  rows_(SH.furi).forEach(function(r){ if(low_(r[0]) === u.id) mine = furiOf_(r); });
+  rows_(SH.items).forEach(function(r){ if(r[5] || String(r[1]) !== u.team && String(r[2]) !== 'gift') return; var x = null; try{ x = JSON.parse(r[3]); }catch(e){} if(!x || x.kind !== 'note' || x.face === 'trash') return; text[String(r[0])] = x.text; if(low_(x.author) === u.id) notes.push(x.text); });
+  rows_(SH.stars).forEach(function(r){ if(r[4] && String(r[6]) === 'hm' && low_(r[3]) === u.id && text[String(r[1])]) hm.push(text[String(r[1])]); });
+  return {mine:mine, notes:notes, hm:hm};
+}
+function furiPut(x){
+  var u = who_(), t = u.role === 'teacher'; if(u.ro) throw new Error('READ_ONLY');
+  x = x || {}; var id = t ? low_(x.id) : u.id, kan = Math.floor(Number(x.kan));
+  if(!t && (modes_()[u.cls] || {}).furi !== 'on') return {ok:false, why:'closed'};
+  if(!(kan >= 1 && kan <= 8) || (!t && !String(x.why || '').trim())) return {ok:false, why:'empty'};
+  if(t && !rows_(SH.roster).some(function(r){ return low_(r[0]) === id; })) return {ok:false, why:'who'};
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try{
+    var sh = sheet_(SH.furi), at = -1, cur = rows_(SH.furi); cur.forEach(function(r, i){ if(low_(r[0]) === id) at = i; });
+    if(t && at >= 0 && String(cur[at][7]) !== '先生') return {ok:false, why:'own'};   // 本人が 出した ものは 先生も 書きかえない
+    var how = (Array.isArray(x.how) ? x.how : []).map(function(i){ return FURI_HOW[i]; }).filter(function(v, i, a){ return v && a.indexOf(v) === i; }).join('・');
+    var row = [id, kan, txt_(x.why, 200), how, txt_(x.learn, 200), txt_(x.craft, 200), txt_(x.after, 200), t ? '先生' : '本人', new Date()];
+    sh.getRange(at >= 0 ? at + 2 : sh.getLastRow() + 1, 1, 1, row.length).setValues([row]);
+    return {ok:true};
+  } finally { lock.releaseLock(); }
+}
+/* rows：[{id, memo?, kan?, text?, quote?, hand?, fix?}]。送られた 項目だけ 重ねる（2人の 先生が 別の 項目を 書いても 消えない） */
+function shokenPut(rows){
+  shokenTeacher_();
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try{
+    var sh = sheet_(SH.shoken), now = new Date(), idx = {}, cur = rows_(SH.shoken), kids = {}, add = [], rejected = [];
+    cur.forEach(function(r, i){ var id = low_(r[0]); if(id) idx[id] = i; });
+    rows_(SH.roster).forEach(function(r){ if(r[0] !== '') kids[low_(r[0])] = 1; });
+    (rows || []).slice(0, 200).forEach(function(x){
+      var id = low_(x && x.id); if(!kids[id]){ rejected.push(String(id)); return; }
+      var i = idx[id], r = i === undefined ? [id, '', 0, '', '', false, false, now] : i < 0 ? add[-i - 1] : cur[i].slice();
+      if('memo' in x) r[1] = txt_(x.memo, 100);
+      if('kan' in x){ var k = Math.floor(Number(x.kan)); r[2] = k >= 1 && k <= 8 ? k : 0; }
+      if('text' in x) r[3] = txt_(x.text, 400);
+      if('quote' in x) r[4] = txt_(x.quote, 200);
+      if('hand' in x) r[5] = x.hand === true;
+      if('fix' in x) r[6] = x.fix === true;
+      if(!r[2] || !String(r[3]).trim()) r[6] = false;   // 観点と 文が そろわない ものは 確定に しない
+      r[7] = now;
+      if(i === undefined){ add.push(r); idx[id] = -add.length; }
+      else if(i >= 0){ cur[i] = r; sh.getRange(i + 2, 1, 1, r.length).setValues([r]); }
+    });
+    if(add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, add[0].length).setValues(add);
+    return {ok:true, rejected:rejected};
+  } finally { lock.releaseLock(); }
+}
 function orgSet(team, no){
   var u = who_(); if(u.role !== 'teacher') throw new Error('NOT_TEACHER');
   if(u.ro) throw new Error('READ_ONLY');
@@ -304,7 +370,7 @@ function boot(){
   var u = who_();
   ensureFormat_();
   var roster = u.role === 'teacher'
-    ? rows_(SH.roster).filter(function(r){ return r[0] !== ''; }).map(function(r){ var cls = String(r[1]).trim(); return {id:low_(r[0]), cls:cls, team:cls + '-' + Number(r[2]), no:Number(r[3]), name:String(r[4] || '').trim(), yomi:String(r[5] || '').trim()}; })
+    ? rows_(SH.roster).filter(function(r){ return r[0] !== ''; }).map(function(r){ var cls = String(r[1]).trim(); return {id:low_(r[0]), cls:cls, team:cls + '-' + Number(r[2]), no:Number(r[3]), name:u.ro ? '' : String(r[4] || '').trim(), yomi:u.ro ? '' : String(r[5] || '').trim()}; })
     : [{id:u.id, cls:u.cls, team:u.team, no:u.no}];
   var p;
   if(u.role === 'teacher'){ var v = getVer_(); p = pull_(u, 0); p.all = v; }
@@ -601,7 +667,8 @@ function apply(ops){
           rotMin:ROT_MINS.indexOf(Number(m.rotMin)) >= 0 ? Number(m.rotMin) : 4,
           orgMode:m.orgMode === 'off' ? 'off' : 'on',
           research:m.research === 'on' ? 'on' : 'off',
-          cmtNo:m.cmtNo === 'on' ? 'on' : 'off'
+          cmtNo:m.cmtNo === 'on' ? 'on' : 'off',
+          furi:m.furi === 'on' ? 'on' : 'off'
         };
         // 見合い会の 順番：時刻は サーバーが 決める（先生の 端末の 時計は 使わない）
         var rot = (modes[cls] || {}).rot || null, act = String(m.rotAct || ''), t0 = Date.now();
