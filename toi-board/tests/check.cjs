@@ -896,7 +896,7 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) failed+
   const sp = await ctx.newPage(); sp.on('pageerror', e => errors.push('所見 ' + e.message));
   const openS = async () => { if (await sp.isVisible('.trial-tabs')) await sp.click('.trial [data-act=trial-min]'); await sp.selectOption('#who', 'teacher'); await sp.click('[data-act=ttab][data-k=shoken]'); await sp.click('[data-act=skopen]'); await sp.waitForSelector('.skmap'); };
   const go = n => sp.click(`.skn[data-n="${n}"]`), now = () => sp.getAttribute('.skn.now', 'data-n');
-  await sp.goto(FILE + '?trial=1'); await sp.waitForSelector('.trial'); await sp.click('.trial [data-act=trial-min]');
+  await sp.goto(FILE + '?trial=1'); await sp.waitForSelector('.trial'); await sp.click('.trial [data-act=trial-min]'); await sp.evaluate(() => { skWipe(); S.stars = S.stars.filter(s => s.k !== 'hm'); Platform.push(null); });
   await sp.selectOption('#who', 'teacher'); await sp.click('[data-act=ttab][data-k=shoken]');
   ok(await sp.isVisible('.warn:has-text("電子黒板に")') && !(await sp.textContent('.teacher')).includes('青空') && await sp.locator('.skrow').count() === 0, '所見：開く前に 1回 確かめ、それまで 名前を 出さない（投影中の 押しまちがい）');
   await openS();
@@ -960,16 +960,30 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) failed+
   ok(await sp.inputValue('#skm-1') === '青空さんと 聞き取りに 行った' && (await sp.textContent('.skn[data-n="6"]')).includes('1／'), '所見：一言と 確定は 開き直しても のこる');
   await sp.evaluate(() => { ui.ro = true; render(); });
   ok((await sp.textContent('.shoken')).includes('学年の 担当の 先生に') && await sp.locator('.skrow').count() === 0, '所見：登録の ない 先生には、だれに 何を 頼むかを 出す（中身は 出さない）');
-  // 体験⑧：Gemini なしで 最後まで
-  if (!(await sp.isVisible('.trial-tabs'))) await sp.click('[data-act=trial-min]'); await sp.click('.trial [data-act=trial-go][data-n="7"]'); await sp.click('[data-act=trial-min]'); await sp.click('[data-act=skopen]'); await sp.waitForSelector('.skmap');
+  // 体験⑧⑨：架空の 学級で、児童の 回答 → 教師の 確かめ → 表 まで（Gemini なし）
+  const tg = n => sp.click(`.trial [data-act=trial-go][data-n="${n}"]`), tmin = async v => { if (await sp.isVisible('.trial-tabs') !== v) await sp.click('.trial [data-act=trial-min]'); };
+  await sp.evaluate(() => { S = fresh(); S.trialV = 0; S.items = [{ id: 'old' }]; Platform.push(null); }); await sp.reload(); await sp.waitForSelector('#who'); await tmin(true);
+  ok(await sp.evaluate(() => S.trialV === TRIAL_V && skKids('A').every(c => c.name) && Object.keys(Platform.lsGet('.furi')).length === 25), '体験：前に 体験した 端末でも 新しい 見本に 入れ替わり、学級分の 名前と 回答が 入る');
+  ok(await sp.evaluate(() => { const r = document.querySelector('.trial').getBoundingClientRect(); return [...document.querySelectorAll('.trial-tabs button')].length === 9 && [...document.querySelectorAll('.trial-tabs button')].every(b => b.getBoundingClientRect().right <= r.right); }), '体験：案内の 番号が わくから はみ出さない');
+  ok(await sp.evaluate(() => { const c = e => getComputedStyle(e).backgroundColor, n = [...document.querySelectorAll('#board .note.hm.done')].find(x => x.querySelector('.layer')); return n && c(n) === 'rgb(249, 211, 223)' && c(n.querySelector('.layer')) === 'rgb(249, 211, 223)'; }), '本命：重なった 付箋でも 緑より 桜色が 優先');
+  await tg(7); await tmin(false); await sp.click('[data-act=furi-open]'); await sp.waitForSelector('.fuo'); await sp.click('.fuo[data-n="6"]'); await sp.fill('#fu-why', 'みんなで さがした時'); await sp.click('[data-act=furi-send]'); await sp.waitForSelector('.fuok');
+  await tmin(true); await tg(8); await tmin(false); await sp.click('[data-act=skopen]'); await sp.waitForSelector('.skmap');
+  ok((await sp.textContent('.skn[data-n="1"]')).includes('26人'), '体験：⑧で 出した 回答が ⑨で 数に 入る');
+  await go(3); ok((await sp.evaluate(() => { const r = $id('sk-out').value.split('\n# 児童の記録\n')[1], L = r.split('\n').filter(x => !/^## /.test(x)).map(x => x.replace('（本人の言葉ではない）', '')).join('\n'); return skKids('A').flatMap(c => c.name.split(' ')).filter(w => L.includes(w)).concat(L.match(/ばん|[ABC]組/g) || []); })).join() === '', '体験：書き出しに 架空の 名前も のこらない');
   await go(5); await sp.click('[data-act=sksample]'); await sp.click('[data-act=skimp]'); await sp.waitForSelector('.skcard');
-  ok(await sp.locator('.skf.bad').count() > 0 && await sp.isVisible('[data-act=skrest]'), '所見：体験では 見本の 返答で、赤い 印と 足りない 人まで 試せる');
+  const plan = await sp.evaluate(() => { const o = {}; skKids('A').forEach(c => { const f = skFlags(c.id).map(x => x[0]).join(), r = skRow(c.id); o[c.no] = f || (r.text ? 'ok' : 'none'); }); return o; });
+  const exp = { 7: 'bad', 10: 'bad', 12: 'none', 13: 'warn', 14: 'warn', 16: 'none', 18: 'none', 24: 'none' };
+  ok(Object.keys(plan).every(n => plan[n] === (exp[n] || 'ok')), '体験：案内に 書いた 番号にだけ 印・抜けが 出る ' + JSON.stringify(Object.keys(plan).filter(n => plan[n] !== (exp[n] || 'ok')).map(n => [n, plan[n]])));
+  ok(await sp.evaluate(() => new Set(skKids('A').map(c => skRow(c.id).kan).filter(Boolean)).size === 8), '体験：8つの 観点が ぜんぶ 出る');
+  await go(2); await sp.fill('#skm-11', '友だちに道具の使い方を教えた'); await sp.fill('#skm-15', '発表の原稿を書いた'); await go(3); await sp.click('[data-act=skgem]'); await go(5); await sp.click('[data-act=sksample]'); await sp.click('[data-act=skimp]'); await sp.waitForSelector('.skcard');
+  ok(await sp.evaluate(() => skKids('A').filter(c => !skRow(c.id).text).map(c => c.no).join() === '24'), '体験：足りない 人を もう一度 わたすと、一言を 書いた 人まで 文が 入る');
+  ok(await sp.evaluate(() => { const A = anonymizer(ui.kigou); A.run('まもりたい'); return A.short['もり'] === 1; }), '所見：短い ひらがなの 名前が 言葉の 一部に 当たった 数を 数える（§8）');
   await sp.close();
   }
   // ふりかえりアンケート：先生が ひらいた 組だけ・本人と 先生だけ・印刷用
   {
   const fp = await ctx.newPage(); fp.on('pageerror', e => errors.push('アンケート ' + e.message));
-  await fp.goto(FILE + '?trial=1'); await fp.waitForSelector('.trial'); await fp.evaluate(() => { S = fresh(); skWipe(); trialSeed(); trialGo(0); TRIAL_ST.min = true; render(); });
+  await fp.goto(FILE + '?trial=1'); await fp.waitForSelector('.trial'); await fp.evaluate(() => { S = fresh(); trialSeed(); skWipe(); trialGo(0); TRIAL_ST.min = true; render(); });
   await fp.selectOption('#who', 'A01'); ok(await fp.locator('[data-act=furi-open]').count() === 0, 'アンケート：ひらく 前は 児童に 出ない');
   await fp.selectOption('#who', 'teacher'); await fp.click('[data-act=ttab][data-k=mode]'); if (await fp.isVisible('[data-act=fullset]')) await fp.click('[data-act=fullset]');
   await fp.click('[data-act=furion]'); await fp.selectOption('#who', 'B01'); ok(await fp.locator('[data-act=furi-open]').count() === 0, 'アンケート：ひらいた 組だけに 出る');

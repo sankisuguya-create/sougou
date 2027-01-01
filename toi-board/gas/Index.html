@@ -79,8 +79,8 @@ svg.arrows line.hit{stroke:transparent;stroke-width:28}
 .note.gift::before{content:"頂き物";background:#9C6B3C;color:#fff;font-size:11px;font-weight:700;line-height:16px;text-align:center;letter-spacing:.1em}
 .note.done{background:var(--done)}
 /* 本命（だれかが 本命に した 付箋）：桜色。もう知ってる・知っててほしい より 優先 */
-.note.hm,.note.hm.done,.note.hm.kb,.note.hm .layer{background:#F9D3DF}
-.note.hm::after{content:"本命";position:absolute;left:74px;top:-11px;z-index:3;background:#C2185B;color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px}
+.note.hm,.note.hm.done,.note.hm.kb,.note.hm .layer,.note.hm.done .layer,.note.hm.kb .layer{background:#F9D3DF}
+.note.hm::after{content:"本命";position:absolute;left:84px;top:-11px;z-index:3;background:#C2185B;color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px}
 .bignote.hm,.bignote.hm.done,.ngrid .bignote.hm,.bignote.hm textarea{background:#F9D3DF}.btn.hmbtn.on{background:#C2185B;border-color:#C2185B;color:#fff}
 .donemark{position:absolute;left:6px;bottom:4px;font-size:12px;font-weight:700;color:#2E5E1F;background:rgba(255,255,255,.7);border-radius:99px;padding:0 6px}
 .by{display:block;margin-top:4px;font-size:13px;color:#2E5E1F}
@@ -276,7 +276,7 @@ td,th{border:1px solid var(--line);padding:4px 8px;text-align:left}
 .trial ul{margin:6px 0;padding-left:20px}
 .trial li{margin:3px 0}
 .trial-tabs{display:flex;gap:4px;margin-bottom:6px}
-.trial-tabs button{min-width:44px;min-height:40px;border:2px solid var(--line);border-radius:10px;background:#fff;font-size:18px;font-weight:700}
+.trial-tabs button{flex:1 1 0;min-width:0;padding:0;min-height:40px;border:2px solid var(--line);border-radius:10px;background:#fff;font-size:18px;font-weight:700}
 .trial-tabs button.on{background:var(--cat-2);color:#fff;border-color:var(--cat-2)}
 table.tally td.num{text-align:center;font-size:18px;min-width:64px}
 table.tally{width:100%;table-layout:fixed}
@@ -1724,12 +1724,12 @@ function anonymizer(kig){
   /* 同じ 表記が 複数の 子に 当たる（同姓・同名）時は だれか 1人に せず 共通の 記号 */
   var by = {}; forms.forEach(function(f){ (by[f.t] = by[f.t] || {})[f.id] = f; });
   var list = Object.keys(by).map(function(t){ var ids = Object.keys(by[t]), one = t.length === 1; return {t:t, ids:ids, k:by[t][ids[0]].k, one:one, re:new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (one ? '(?=さん|くん|ちゃん|君)' : ''), 'g')}; }).sort(function(a, b){ return b.t.length - a.t.length; });
-  var A = {marks:0, skipped:[], noNames:!people.length};
+  var A = {marks:0, skipped:[], short:{}, noNames:!people.length};
   A.run = function(text){
     var src = normJa(text);
     list.forEach(function(f){
       if(src.indexOf(f.t) < 0) return;
-      src = src.replace(f.re, function(){ A.marks++; return f.ids.length === 1 ? '〔' + (kig[f.ids[0]] || '??') + '〕' : '〔同' + (f.k === 'sei' ? '姓' : '名') + '〕'; });
+      src = src.replace(f.re, function(){ A.marks++; if(/^[\u3041-\u3096]{1,2}$/.test(f.t)) A.short[f.t] = (A.short[f.t] || 0) + 1; return f.ids.length === 1 ? '〔' + (kig[f.ids[0]] || '??') + '〕' : '〔同' + (f.k === 'sei' ? '姓' : '名') + '〕'; });
       if(f.one && src.indexOf(f.t) >= 0 && A.skipped.indexOf(f.t) < 0) A.skipped.push(f.t);
     });
     return src.replace(/\?/g, '？').replace(/!/g, '！').replace(/\(/g, '（').replace(/\)/g, '）').replace(/\n/g, ' ');
@@ -1787,7 +1787,7 @@ function shokenExport(cls, kig, only){
     }
     if(memo) L.push('担任の一言：' + a(memo));
   });
-  return {text:shokenPrompt() + L.join('\n'), n:n, skip:skip, marks:A.marks, skipped:A.skipped, noNames:A.noNames};
+  return {text:shokenPrompt() + L.join('\n'), n:n, skip:skip, marks:A.marks, short:A.short, skipped:A.skipped, noNames:A.noNames};
 }
 /* ---- ③ 返答を 読む：1行＝1人。「|」区切りでも、表を コピーした タブ区切りでも 読める ---- */
 function shokenParse(txt){
@@ -1861,14 +1861,20 @@ function skTable(cls){ return skKids(cls).map(function(c){ var r = skRow(c.id), 
 function skCell(v){ v = String(v).replace(/[\t\r\n]+/g, ' ').replace(/"/g, '”'); return /^[=+\-@]/.test(v) ? '　' + v : v; }
 function skTSV(rows){ return rows.map(function(r){ return r.map(skCell).join('\t'); }).join('\n'); }
 
-/* 体験だけ：Gemini を 使わずに 最後まで 試せる 見本の 返答（引用の まちがい・足りない 人も まぜる） */
+/* 体験だけ：見本の 返答。1回目は まだ 文が ない 全員（18ばんは わざと ぬく）、2回目からは のこりの 人 */
 function skSample(cls){
-  var L = [], U = '「' + SK_UNIT + '」では、', i = 0;
-  skKids(cls).forEach(function(c){
-    var e = shokenEvidence(c.id), sym = '〔' + ui.kigou[c.id] + '〕', q = (e.hm[0] || e.qs[0] || {}).text; if(!q) return; i++;
-    if(i === 4) return;
-    if(i === 3){ L.push(sym + ' | 3 | どうして ここに きょうりゅうが いるの？ | ' + U + '担当スポットに疑問をもち、「' + q + '」という課題を立てました。友だちと問いを見合い、調べたいことを選びました。'); return; }
-    L.push(sym + ' | 3 | ' + q + ' | ' + U + spot(c.team).name + 'に疑問をもち、「' + q + '」という課題を立てました。問い見合い会では、ほかの班の問いを読み、自分の問いを見直しました。');
+  var L = [], U = '「' + SK_UNIT + '」では、', k = skCount(cls), first = !k.text && !k.fix, D = window.TOI_TRIAL_KIDS || [], kids = skKids(cls);
+  kids.forEach(function(c, i){
+    if(k.rest.indexOf(c.id) < 0) return;
+    var x = cls === 'A' ? D[i] || {} : {}, d = x.d, sym = '〔' + ui.kigou[c.id] + '〕', e = shokenEvidence(c.id), f = e.furi;
+    if(d && x.late && first) return;
+    var memo = skRow(c.id).memo;
+    if(d && !d[0]){ if(!memo){ L.push(sym + ' | 観察 | | ' + d[2]); return; } d = [f.kan, memo, spot(c.team).name + 'について、' + memo + '。（体験の見本の文です）']; }
+    if(!d){   // 自分で 入れた 回答・一言から、その場で 作る
+      var q = f && f.why || memo || (e.hm[0] || e.qs[0] || {}).text || ''; if(!q) return;
+      d = [f && f.kan || 3, q, f ? spot(c.team).name + 'の学習をふり返り、「' + f.why + '」と書きました。（体験の見本の文です）' : spot(c.team).name + 'の学習に取り組みました。（体験の見本の文です）'];
+    }
+    L.push(sym + ' | ' + d[0] + ' | ' + d[1] + ' | ' + U + d[2].replace(/@(\d+)/g, function(m, n){ return '〔' + ui.kigou[kids[n - 1].id] + '〕'; }));
   });
   return L.join('\n');
 }
@@ -1933,12 +1939,13 @@ function viewShoken(){
     if(k.text || k.fix) h += '<div class="seg skstep" style="margin:4px 0 8px"><button class="' + (rest ? 'on' : '') + '" data-act="skscope" data-k="rest">まだ 文が ない ' + k.rest.length + '人</button><button class="' + (rest ? '' : 'on') + '" data-act="skscope" data-k="all">全員</button></div>';
     if(!ex.n) h += '<p>わたす 記録が ある 人は いません。' + (rest ? '全員 文が 入って います。' : '「一言を 足す」に 書くと、わたせるように なります。') + '</p>';
     else h += (ex.noNames ? '<p class="warn">⚠ 名簿に 名前の 列が ないため、文の 中の 名前を 記号に できません。下の 文章に 友だちの 名前が あったら、消してから わたして ください。</p>' : '')
+      + (Object.keys(ex.short).length ? '<p class="warn">⚠ 短いひらがなの名前（' + Object.keys(ex.short).map(function(t){ return esc(t) + ' ' + ex.short[t] + 'か所'; }).join('・') + '）は、「はなす」のような言葉の一部まで記号になることがあります。下の文章で確かめてください。</p>' : '')
       + (ex.skipped.length ? '<p class="warn">⚠ 1文字の 名前（' + ex.skipped.map(esc).join('・') + '）は、一般の 言葉と 区別できないため そのままの 所が あります。下の 文章で 確かめて ください。</p>' : '')
       + '<p class="hint">' + ex.n + '人分。文の 中の 名前を ' + ex.marks + 'か所 記号に しました。組・番号・メールは 入りません。' + (ex.skip.length ? '記録も 一言も ない ' + ex.skip.length + '人（' + ex.skip.map(function(id){ return child(id).no; }).join('・') + 'ばん）は 入れて いません。「一言を 足す」に 書くと 入ります。' : '') + '</p>'
       + '<textarea id="sk-out" class="skout" readonly aria-label="Gemini に わたす 文章">' + esc(ex.text) + '</textarea><p class="hint">「# 児童の記録」から 下に、名前が のこって いないか 見て ください。</p><div class="row skend"><button class="btn primary bigbtn" data-act="skgem">確かめたので コピー</button></div>';
   }
   if(step === 4) h += skHow(['<a class="btn primary" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini を ひらく ↗</a>　学校の アカウントで 開いて いるか 確かめる', '入力する 所を 押して、<kbd>Ctrl</kbd>＋<kbd>V</kbd> で 貼り、送る（何も 出ない 時は、下の「コピーを やり直す」）', '全員分 出おわるまで 待つ', '返答の 下の「コピー」の しるしを 押す', 'この 画面に もどって「つぎへ」'])
-      + (TRIAL ? '<p class="hint">体験では Gemini は 使いません。そのまま「つぎへ」を 押して ください。</p>' : '')
+      + (TRIAL ? '<p class="hint">体験では Gemini を使わずに進められます。そのまま「つぎへ」を押してください。データは架空なので、本物の Gemini で試しても構いません。</p>' : '')
       + skNext(5, '返答を コピーした → つぎへ', '<button class="btn bigbtn" data-act="skstep" data-n="3">コピーを やり直す</button>');
   if(step === 5){
     h += '<textarea id="sk-in" class="skout" aria-label="Gemini の 返答" placeholder="ここを 押して Ctrl＋V">' + esc(ui.skIn || '') + '</textarea>'
@@ -2700,43 +2707,39 @@ var TRIAL_STEPS = [
     '調べモード（ふだんの 活動）：入れると 付箋の 右下に めくれが 出て、うらに しらべた ことを 書ける（見本では 入れて ある。切っても 書いた ことは のこる）',
     '「第2回に すすめる」で 回を 進める。もどせない 操作は 2回 押し（1回目で 赤く なり、何が 起きるか 出る）',
     '本番では 児童の 画面に 10秒ほどで 届く。上の「見本の 切り替え」で 児童に して たしかめる']},
-  {who:'teacher', title:'⑧ 所見の 下書き（先生）', shoken:true, items:[
-    '上の 図の 点を、1 から 8 まで 順に 進む。青い 点が いま する こと。下の 段は といボードの 外（Gemini・Excel）です',
-    '5 で「見本の 返答を 入れる」を 押すと、Gemini を 使わずに 最後まで 試せる',
-    '見本の 返答には、わざと まちがいが 入って いる：赤い 印の 人と、返って こなかった 人が 1人ずつ',
-    '直した 文は 自動で 保存。確定した 人の 文は、取り込み直しても かわらない']}
+  {who:'A03', title:'⑧ ふりかえりアンケート（児童）', furi:true, items:[
+    'まだ 出して いない 児童（A組 3ばん）の 画面です。「ふりかえりを 書く」を 押す',
+    '8つから 1つ えらび、どんな ことを した 時か 書いて「出す」。ほかの 児童の 回答は 見本が 入って います',
+    'ここで 書いた ものは、⑨で 先生に 届く']},
+  {who:'teacher', title:'⑨ 所見の下書き（教師）', shoken:true, items:[
+    '図の点を1から8まで順に進みます。青い点が今すること、下の段はといボードの外です',
+    '1では学級の回答を見られます。5の「見本の返答を入れる」で、Geminiを使わずに最後まで試せます。データは架空なので、3でコピーして本物のGeminiに貼っても構いません',
+    '見本の返答には、確かめてほしい例を混ぜています。赤い印：7番（ほかの子の記録）、10番（友だちの名前）。三角の印：13番（友だちの言葉）、14番（本人の選択と違う観点）',
+    '12番は記録だけでは書けない例、18番は返答が抜けた例です。16・24番は記録がないので、2で一言を書くと渡せます']}
 ];
-/* 体験の アンケート：数人分の 架空の 回答（書いて ある 時は そのまま） */
-function trialFuri(){
-  if(Object.keys(Platform.lsGet('.furi')).length) return;
-  Platform.lsSet('.furi', {
-    A01:{kan:3, why:'ホームベースが うめて あるのを 見て、どうしてか 気に なった時', how:[1, 3], learn:'むかしは 球場だった', craft:'', after:'', by:'本人'},
-    A02:{kan:4, why:'本に のって いなくて、駅の 人に 聞いた時', how:[2], learn:'2002年に こわされた', craft:'年表に した', after:'ほかの 駅も しらべたい', by:'本人'},
-    A05:{kan:7, why:'友だちの コメントが すごいと 思った', how:[], learn:'', craft:'', after:'', by:'先生'}});
-  SK.rows = null;
-}
+var TRIAL_V = 2;   // 見本を 変えたら ふやす（前に 体験した 端末でも 新しい 見本に 入れ替わる）
 function trialGo(n){
   var st = TRIAL_STEPS[n]; TRIAL_ST.n = n;
   S.modes.A = S.modes.A || blankModes();
   S.modes.A.starOut = st.star ? 'class' : 'off';
   S.modes.A.rot = st.rot ? {min:4, start:nowMs(), paused:null} : null;
   if(st.view) S.modes.A.view = 'class';
-  S.modes.A.furi = st.shoken ? 'on' : 'off'; if(st.shoken) trialFuri();
+  S.modes.A.furi = st.shoken || st.furi ? 'on' : 'off';
   S.modes.A.research = st.research || st.mode ? 'on' : 'off';
   if(st.split){
     S.modes.A.view = 'off'; S.modes.A.propose = 'off'; S.modes.A.research = 'off';
     SPLIT = {cur:1, panes:[{me:'A01', ui:newUi()}, {me:'teacher', ui:newUi({ttab:'mode'})}]};
     me = 'teacher'; ui = SPLIT.panes[1].ui;
   } else {
-    SPLIT = null; ui = newUi({ttab:st.tally ? 'tally' : st.mode ? 'mode' : st.shoken ? 'shoken' : null}); me = st.who;
+    SPLIT = null; SK.rows = null; ui = newUi({ttab:st.tally ? 'tally' : st.mode ? 'mode' : st.shoken ? 'shoken' : null}); me = st.who;
   }
   Platform.setMe(me); Platform.push(null); render(); window.scrollTo(0, 0);
 }
 function trialHTML(){
   var n = TRIAL_ST.n || 0, st = TRIAL_STEPS[n];
-  var fold = '<button class="trialfold" data-act="trial-min" aria-expanded="' + !TRIAL_ST.min + '">' + (TRIAL_ST.min ? '▶ 体験の 案内（' + '①②③④⑤⑥⑦⑧'[n] + '）を ひらく' : '▼ 体験の 案内（たたむ）') + '</button>';
+  var fold = '<button class="trialfold" data-act="trial-min" aria-expanded="' + !TRIAL_ST.min + '">' + (TRIAL_ST.min ? '▶ 体験の 案内（' + '①②③④⑤⑥⑦⑧⑨'[n] + '）を ひらく' : '▼ 体験の 案内（たたむ）') + '</button>';
   if(TRIAL_ST.min) return '<div class="trial min">' + fold + '</div>';
-  return '<div class="trial">' + fold + '<div class="trial-tabs">' + TRIAL_STEPS.map(function(x, i){ return '<button class="' + (i === n ? 'on' : '') + '" data-act="trial-go" data-n="' + i + '">' + '①②③④⑤⑥⑦⑧'[i] + '</button>'; }).join('')
+  return '<div class="trial">' + fold + '<div class="trial-tabs">' + TRIAL_STEPS.map(function(x, i){ return '<button class="' + (i === n ? 'on' : '') + '" data-act="trial-go" data-n="' + i + '">' + '①②③④⑤⑥⑦⑧⑨'[i] + '</button>'; }).join('')
     + '</div><b>' + esc(st.title) + '</b><ul>' + st.items.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'
     + '<div class="row" style="margin:6px 0 0">' + (n > 0 ? '<button class="btn" data-act="trial-go" data-n="' + (n - 1) + '">← まえ</button>' : '') + (n < TRIAL_STEPS.length - 1 ? '<button class="btn primary" data-act="trial-go" data-n="' + (n + 1) + '">つぎ →</button>' : '')
     + confirmBtn('trial', 'trial-reset', '', '最初から', 'もう一度 押すと 最初から', '体験で 書いた 付箋・シールが 消えます（本番の データは そのまま）') + '</div></div>';
@@ -2744,8 +2747,8 @@ function trialHTML(){
 /* 体験用の 見本：付箋・重なり・見てほしい・シール・コメント・調査済み・いただきもの */
 function trialSeed(){
   seed();
-  // 体験用の 架空の 名前（所見の 書き出しで 名前が 記号に 置き換わるのを ためす）
-  [['青空 たろう','あおぞら たろう'],['山川 はな','やまかわ はな'],['森 ゆうと','もり ゆうと'],['海野 さくら','うみの さくら'],['星田 けん','ほしだ けん']].forEach(function(nm, i){ var c = S.roster[i]; if(c){ c.name = nm[0]; c.yomi = nm[1]; } });
+  // 架空の 名前・本命・コメント・アンケート・担任の 一言（評価の 流れを 最後まで ためす）
+  window.TOI_TRIAL_KIDS.forEach(function(k, i){ var c = S.roster[i]; c.name = k.n; c.yomi = k.y; });
   var a1 = S.items.filter(function(x){ return x.team === 'A-1' && x.face === 'front'; });
   var a3 = S.items.filter(function(x){ return x.team === 'A-3' && x.face === 'front'; });
   var kinds = ['star', 'shoot'];  // 1人が 1つの 班に 星2・流れ星1 まで
@@ -2781,7 +2784,16 @@ function trialSeed(){
   a1[4].x = 1; a1[4].y = 16;
   S.items.push({id:nid(), kind:'arrow', team:'A-1', face:'front', from:a1[0].id, to:a1[1].id});
   [['ホームベースは 何こ あるの？', 3], ['あした 見に いける？', 2]].forEach(function(p){ S.items.push({id:nid(), kind:'note', team:'A-1', face:'trash', x:1, y:1, text:p[0], author:'A02', t:now - p[1] * day}); });
-  S.modes.A.view = 'class'; S.modes.A.propose = 'class'; S.modes.A.orgMin = 5; S.modes.A.rot = null;
+  var inA = function(t, tm){ return S.items.filter(function(x){ return x.kind === 'note' && clsOf(x.team) === 'A' && x.text === t && (!tm || x.team === tm); })[0]; }, furi = {}, memo = {};
+  window.TOI_TRIAL_KIDS.forEach(function(k, i){
+    var c = S.roster[i], n = k.hm && inA(k.hm, c.team), t = k.c && inA(k.c[0]);
+    if(n) S.stars.push({noteId:n.id, viewer:c.id, k:'hm', rd:0});
+    if(t) S.comments.push({noteId:t.id, viewer:c.id, text:k.c[1]});
+    if(k.f) furi[c.id] = {kan:k.f[0], why:k.f[1], how:k.f[2], learn:k.f[3], craft:k.f[4], after:k.f[5], by:k.p ? '先生' : '本人'};
+    if(k.m) memo[c.id] = Object.assign(skBlank(), {memo:k.m});
+  });
+  Platform.lsSet('.furi', furi); Platform.lsSet('.shoken', memo); SK.rows = null;
+  S.modes.A.view = 'class'; S.modes.A.propose = 'class'; S.modes.A.orgMin = 5; S.modes.A.rot = null; S.trialV = TRIAL_V;
   Platform.push(null);
 }
 
@@ -2835,7 +2847,7 @@ setInterval(function(){
   if(any) document.querySelectorAll('.orgleft').forEach(function(el){ var t = el.getAttribute('data-t') || myTeam(), o = orgOf(t); if(o) el.textContent = mmss(o.end - Date.now()); });
 }, 1000);
 Platform.start(function(s, who, spots, info){ S = s; S.comments = S.comments || []; S.org = S.org || {}; if(window.__bootOrg){ me = who; setOrg(window.__bootOrg); } me = who; if(info && info.mates){ S.mates = {}; S.mates[info.team] = info.mates; }
-  if(TRIAL && !S.items.length){ trialSeed(); trialGo(0); return; }
+  if(TRIAL && (!S.items.length || S.trialV !== TRIAL_V)){ S = fresh(); skWipe(); trialSeed(); trialGo(0); return; }
   if(TRIAL) TRIAL_ST.n = 0; if(spots) SPOTS = spots; if(info && info.cls) ui.tCls = info.cls; var c = child(me); if(!c && classes().indexOf(ui.tCls) < 0) ui.tCls = classes()[0]; render(); });
 </script>
 </body>
