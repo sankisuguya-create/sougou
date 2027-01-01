@@ -1,14 +1,14 @@
-更新日時: 2026-12-30 22:37 (日本時間)
-版: v2026.1230.223733
-コミット: 11a09c784f66363927fb5fbae401a59c68a029e9
-内容: Merge pull request #34 from sankisuguya-create/toi-board-shoken8
+更新日時: 2027-01-01 17:46 (日本時間)
+版: v2027.0101.174635
+コミット: 6e847996ea515546245a06559df4a30678bd544a
+内容: Merge pull request #35 from sankisuguya-create/toi-board-trial-eval
 
 貼るファイル（この版に固定。古くならない。3つとも同じ版から貼る）:
-https://cdn.jsdelivr.net/gh/sankisuguya-create/sougou@v2026.1230.223733/toi-board/gas/Code.gs
-https://cdn.jsdelivr.net/gh/sankisuguya-create/sougou@v2026.1230.223733/toi-board/gas/Index.html
-https://cdn.jsdelivr.net/gh/sankisuguya-create/sougou@v2026.1230.223733/toi-board/gas/Trial.html
+https://cdn.jsdelivr.net/gh/sankisuguya-create/sougou@v2027.0101.174635/toi-board/gas/Code.gs
+https://cdn.jsdelivr.net/gh/sankisuguya-create/sougou@v2027.0101.174635/toi-board/gas/Index.html
+https://cdn.jsdelivr.net/gh/sankisuguya-create/sougou@v2027.0101.174635/toi-board/gas/Trial.html
 
 タグで開けない時（コミット番号で固定）:
-https://cdn.jsdelivr.net/gh/sankisuguya-create/sougou@11a09c784f66363927fb5fbae401a59c68a029e9/toi-board/gas/Code.gs
-https://cdn.jsdelivr.net/gh/sankisuguya-create/sougou@11a09c784f66363927fb5fbae401a59c68a029e9/toi-board/gas/Index.html
-https://cdn.jsdelivr.net/gh/sankisuguya-create/sougou@11a09c784f66363927fb5fbae401a59c68a029e9/toi-board/gas/Trial.html
+https://cdn.jsdelivr.net/gh/sankisuguya-create/sougou@6e847996ea515546245a06559df4a30678bd544a/toi-board/gas/Code.gs
+https://cdn.jsdelivr.net/gh/sankisuguya-create/sougou@6e847996ea515546245a06559df4a30678bd544a/toi-board/gas/Index.html
+https://cdn.jsdelivr.net/gh/sankisuguya-create/sougou@6e847996ea515546245a06559df4a30678bd544a/toi-board/gas/Trial.html
